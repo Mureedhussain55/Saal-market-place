@@ -78,6 +78,10 @@
             <span>Seller Shop</span>
             <span id="navSellerOrderBadge" class="text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">0</span>
           </button>
+          <button type="button" data-view="owner" class="main-nav-btn hover:text-slate-900 transition flex items-center gap-1.5">
+            <span>Owner Control</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-900 text-white font-bold">ADMIN</span>
+          </button>
           <button type="button" data-view="account" class="main-nav-btn hover:text-slate-900 transition flex items-center gap-1.5">
             <span>Account & KYC</span>
             <span id="navKycDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -149,6 +153,9 @@
         </button>
         <button type="button" data-view="seller" class="main-nav-btn shrink-0 px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">
           Seller Shop
+        </button>
+        <button type="button" data-view="owner" class="main-nav-btn shrink-0 px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">
+          Owner Admin
         </button>
         <button type="button" data-view="account" class="main-nav-btn shrink-0 px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">
           Account / KYC
@@ -499,7 +506,75 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW 4: ACCOUNT, LOGIN/SIGN-UP, NIC KYC & PROFILE SWITCHER          -->
+    <!-- VIEW 4: OWNER / ADMIN CONTROL PANEL                                 -->
+    <!-- =================================================================== -->
+    <section id="ownerView" class="hidden space-y-6">
+      <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">SAAL Founder & Owner Command Center</span>
+          <h2 class="text-2xl font-extrabold mt-0.5">Owner Website Control</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Yahan se aap poori website, commission fee, escrow orders, users/sellers KYC, aur support disputes ko control kar sakte hain.
+          </p>
+        </div>
+
+        <form id="ownerCommissionForm" class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-2xl p-3">
+          <label for="ownerCommissionInput" class="text-xs font-bold text-indigo-100 shrink-0">Platform Fee (%):</label>
+          <input
+            id="ownerCommissionInput"
+            type="number"
+            step="0.5"
+            min="0"
+            max="30"
+            class="w-20 px-2.5 py-1.5 rounded-xl bg-white text-slate-900 text-xs sm:text-sm font-extrabold outline-none"
+          />
+          <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition shrink-0">
+            Update Fee
+          </button>
+        </form>
+      </div>
+
+      <!-- Owner Stats Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+          <div class="text-xs font-semibold text-slate-500">Total Products</div>
+          <div id="ownerStatProducts" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+          <div class="text-xs font-semibold text-slate-500">Active Escrow Locked</div>
+          <div id="ownerStatEscrow" class="text-2xl font-extrabold text-amber-600 mt-1">$0.00</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+          <div class="text-xs font-semibold text-slate-500">Released Volume</div>
+          <div id="ownerStatReleased" class="text-2xl font-extrabold text-emerald-700 mt-1">$0.00</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+          <div class="text-xs font-semibold text-slate-500">Open Support Tickets</div>
+          <div id="ownerStatTickets" class="text-2xl font-extrabold text-brand-700 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Users & KYC Control -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900">Users, Sellers & KYC Control</h3>
+          <div id="ownerUsersList" class="space-y-3"></div>
+        </div>
+
+        <!-- Escrow Orders & Disputes Control -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900">Escrow Orders & Dispute Tickets</h3>
+          <div id="ownerOrdersList" class="space-y-2.5"></div>
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Support / Dispute Tickets</h4>
+            <div id="ownerTicketsList" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5: ACCOUNT, LOGIN/SIGN-UP, NIC KYC & PROFILE SWITCHER          -->
     <!-- =================================================================== -->
     <section id="accountView" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -528,12 +603,15 @@
           <!-- Account Switcher -->
           <div class="space-y-2 pt-3 border-t border-slate-100">
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Quick Account / Role Switcher</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="switchRoleBuyerBtn" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800 transition">
-                Switch to Buyer Mode
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="switchRoleBuyerBtn" class="py-2 px-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800 transition">
+                Buyer Mode
               </button>
-              <button type="button" id="switchRoleSellerBtn" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800 transition">
-                Switch to Seller Mode
+              <button type="button" id="switchRoleSellerBtn" class="py-2 px-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800 transition">
+                Seller Mode
+              </button>
+              <button type="button" id="switchRoleOwnerBtn" class="py-2 px-2.5 rounded-xl border border-slate-900 bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white transition">
+                Owner Mode
               </button>
             </div>
           </div>
@@ -570,7 +648,7 @@
             <div class="flex items-center justify-between">
               <div>
                 <h3 class="text-lg font-extrabold text-slate-900">Login / Sign Up</h3>
-                <p class="text-xs text-slate-500">Apne SAAL account mein sign in karein ya naya buyer/seller account banayein.</p>
+                <p class="text-xs text-slate-500">Apne SAAL account mein sign in karein ya naya buyer/seller/owner account banayein.</p>
               </div>
               <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
                 <button type="button" id="authModeLoginBtn" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs">Login</button>
@@ -581,11 +659,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="authFullNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
-                <input id="authFullNameInput" type="text" required placeholder="e.g. Tariq Mehmood" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+                <input id="authFullNameInput" type="text" required placeholder="e.g. SAAL Owner" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
               </div>
               <div>
                 <label for="authEmailField" class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
-                <input id="authEmailField" type="email" required placeholder="tariq@example.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+                <input id="authEmailField" type="email" required placeholder="owner@saal.example" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
               </div>
             </div>
 
@@ -595,6 +673,7 @@
                 <select id="authRoleSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold outline-none focus:border-brand-500">
                   <option value="buyer">Buyer (Kharidar)</option>
                   <option value="seller">Seller (Farokht Kuninda)</option>
+                  <option value="owner">Owner / Admin (Malik)</option>
                 </select>
               </div>
               <div>
@@ -814,7 +893,6 @@
     (function () {
       'use strict';
 
-      // Exchange rates relative to 1 USD for instant display & swap estimation
       const FX_FROM_USD = {
         USD: 1,
         PKR: 278.5,
@@ -913,7 +991,7 @@
       ];
 
       const state = {
-        activeView: 'marketplace', // 'marketplace' | 'wallet' | 'seller' | 'account'
+        activeView: 'marketplace', // 'marketplace' | 'wallet' | 'seller' | 'owner' | 'account'
         displayCurrency: 'USD',
         selectedCategory: 'All',
         searchQuery: '',
@@ -922,16 +1000,24 @@
         txMode: 'deposit', // 'deposit' | 'withdraw'
         checkoutPayMethod: 'card', // 'card' | 'crypto'
         humanChallenge: { a: 4, b: 7 },
+        platformCommissionPct: 2.5,
 
         user: {
           name: 'SAAL',
           email: 'saal@saal.example',
-          role: 'buyer', // 'buyer' | 'seller'
+          role: 'buyer', // 'buyer' | 'seller' | 'owner'
           country: 'Pakistan',
           avatar: 'https://placehold.co/120x120/eef2ff/312e81?text=SA',
           kycVerified: false,
           nicNumber: '',
+          active: true,
         },
+
+        managedAccounts: [
+          { id: 'acc-1', name: 'SAAL', email: 'saal@saal.example', role: 'buyer', kycVerified: false, active: true },
+          { id: 'acc-2', name: 'Kinetix Global Audio', email: 'kinetix@saal.example', role: 'seller', kycVerified: true, active: true },
+          { id: 'acc-3', name: 'SAAL Founder (Owner)', email: 'owner@saal.example', role: 'owner', kycVerified: true, active: true },
+        ],
 
         shop: {
           name: 'SAAL Official Store',
@@ -954,9 +1040,8 @@
         },
 
         products: [...INITIAL_PRODUCTS],
-        cart: [], // { productId, qty }
+        cart: [],
 
-        // Orders include a 6-digit delivery code for escrow release verification
         orders: [
           {
             id: 'ORD-784210',
@@ -965,7 +1050,7 @@
             amountUSD: 145,
             paymentMethod: 'ATM Card •••• 8821',
             deliveryCode: '492816',
-            status: 'ESCROW_LOCKED', // 'ESCROW_LOCKED' | 'RELEASED'
+            status: 'ESCROW_LOCKED',
             createdAt: 'Today',
           },
         ],
@@ -979,7 +1064,15 @@
           },
         ],
 
-        tickets: [],
+        tickets: [
+          {
+            id: 'TKT-1024',
+            orderId: 'ORD-784210',
+            issueType: 'Escrow Hold / Release Help',
+            message: 'Parcel transit mein hai, delivery ke baad 6-digit code verify hoga.',
+            status: 'Open',
+          },
+        ],
       };
 
       const $ = (id) => document.getElementById(id);
@@ -1043,14 +1136,23 @@
         });
       }
 
-      // ---------------------------------------------------------------------
-      // VIEW & DRAWER / MODAL NAVIGATION
-      // ---------------------------------------------------------------------
+      function syncCurrentUserToManagedList() {
+        const primary = state.managedAccounts[0];
+        if (primary) {
+          primary.name = state.user.name;
+          primary.email = state.user.email;
+          primary.role = state.user.role;
+          primary.kycVerified = state.user.kycVerified;
+          primary.active = state.user.active;
+        }
+      }
+
       function switchView(viewName) {
         state.activeView = viewName;
         $('marketplaceView').classList.toggle('hidden', viewName !== 'marketplace');
         $('walletView').classList.toggle('hidden', viewName !== 'wallet');
         $('sellerView').classList.toggle('hidden', viewName !== 'seller');
+        $('ownerView').classList.toggle('hidden', viewName !== 'owner');
         $('accountView').classList.toggle('hidden', viewName !== 'account');
 
         document.querySelectorAll('.main-nav-btn').forEach((btn) => {
@@ -1062,6 +1164,7 @@
 
         if (viewName === 'wallet') renderWalletView();
         if (viewName === 'seller') renderSellerView();
+        if (viewName === 'owner') renderOwnerView();
         if (viewName === 'account') renderAccountView();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -1095,13 +1198,11 @@
         $('supportModal').classList.add('hidden');
       }
 
-      // ---------------------------------------------------------------------
-      // HEADER, KYC BANNER & ACCOUNT RENDERING
-      // ---------------------------------------------------------------------
       function renderHeaderAndKyc() {
         $('globalCurrencySelect').value = state.displayCurrency;
         $('headerAvatarImg').src = state.user.avatar;
-        $('headerAccountLabel').textContent = `${state.user.name} (${state.user.role === 'seller' ? 'Seller' : 'Buyer'})`;
+        const roleTag = state.user.role === 'owner' ? 'Owner' : state.user.role === 'seller' ? 'Seller' : 'Buyer';
+        $('headerAccountLabel').textContent = `${state.user.name} (${roleTag})`;
 
         const lockedCount = state.orders.filter((o) => o.status === 'ESCROW_LOCKED').length;
         $('navSellerOrderBadge').textContent = String(lockedCount);
@@ -1111,7 +1212,7 @@
 
         if (kycOk) {
           $('kycAlertBanner').className = 'rounded-2xl border border-emerald-200 bg-emerald-50/90 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-          $('kycBannerText').textContent = `Verified NIC (${state.user.nicNumber}) • Human check passed • Wallet withdrawals & escrow payouts unlocked.`;
+          $('kycBannerText').textContent = `Verified NIC (${state.user.nicNumber || 'ADMIN-VERIFIED'}) • Human check passed • Wallet withdrawals & payouts unlocked.`;
           $('goToKycBtn').textContent = 'Manage Account';
           $('goToKycBtn').className = 'self-start sm:self-auto shrink-0 px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition';
         } else {
@@ -1126,14 +1227,17 @@
         $('profileAvatarPreview').src = state.user.avatar;
         $('profileDisplayName').textContent = state.user.name;
         $('profileDisplayEmail').textContent = state.user.email;
-        $('profileRoleBadge').textContent = state.user.role === 'seller' ? 'Seller Account' : 'Buyer Account';
+        $('profileRoleBadge').textContent =
+          state.user.role === 'owner' ? 'Owner / Admin' : state.user.role === 'seller' ? 'Seller Account' : 'Buyer Account';
         $('profileRoleBadge').className =
-          state.user.role === 'seller'
+          state.user.role === 'owner'
+            ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-white'
+            : state.user.role === 'seller'
             ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
             : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700';
 
         $('profileKycPill').textContent = state.user.kycVerified
-          ? `NIC KYC: Verified (${state.user.nicNumber})`
+          ? `NIC KYC: Verified (${state.user.nicNumber || 'APPROVED'})`
           : 'NIC KYC: Pending Verification';
         $('profileKycPill').className = state.user.kycVerified
           ? 'inline-block mt-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
@@ -1154,7 +1258,135 @@
       }
 
       // ---------------------------------------------------------------------
-      // MARKETPLACE & BUYER ORDERS RENDERING
+      // OWNER CONTROL VIEW RENDERING
+      // ---------------------------------------------------------------------
+      function renderOwnerView() {
+        $('ownerCommissionInput').value = String(state.platformCommissionPct);
+
+        const lockedUSD = state.orders.filter((o) => o.status === 'ESCROW_LOCKED').reduce((s, o) => s + o.amountUSD, 0);
+        const releasedUSD = state.orders.filter((o) => o.status === 'RELEASED').reduce((s, o) => s + o.amountUSD, 0);
+        const openTickets = state.tickets.filter((t) => t.status !== 'Resolved').length;
+
+        $('ownerStatProducts').textContent = String(state.products.length);
+        $('ownerStatEscrow').textContent = formatFromUSD(lockedUSD, state.displayCurrency);
+        $('ownerStatReleased').textContent = formatFromUSD(releasedUSD, state.displayCurrency);
+        $('ownerStatTickets').textContent = String(openTickets);
+
+        syncCurrentUserToManagedList();
+        const usersContainer = $('ownerUsersList');
+        usersContainer.innerHTML = '';
+        state.managedAccounts.forEach((acc) => {
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold text-slate-900">${escapeHtml(acc.name)}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 uppercase">${escapeHtml(acc.role)}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${acc.kycVerified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${acc.kycVerified ? 'KYC Verified' : 'KYC Pending'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500">${escapeHtml(acc.email)} • Status: ${acc.active ? 'Active' : 'Suspended'}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-kyc-toggle="${escapeHtml(acc.id)}" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-800">
+                ${acc.kycVerified ? 'Unverify KYC' : 'Approve KYC'}
+              </button>
+              <button type="button" data-acc-toggle="${escapeHtml(acc.id)}" class="px-3 py-1.5 rounded-xl ${acc.active ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} text-xs font-bold">
+                ${acc.active ? 'Suspend' : 'Activate'}
+              </button>
+            </div>
+          `;
+
+          card.querySelector('[data-kyc-toggle]').addEventListener('click', () => {
+            acc.kycVerified = !acc.kycVerified;
+            if (acc.id === 'acc-1') state.user.kycVerified = acc.kycVerified;
+            renderHeaderAndKyc();
+            renderOwnerView();
+            showToast(`${acc.name} ka KYC status update ho gaya.`);
+          });
+
+          card.querySelector('[data-acc-toggle]').addEventListener('click', () => {
+            acc.active = !acc.active;
+            if (acc.id === 'acc-1') state.user.active = acc.active;
+            renderOwnerView();
+            showToast(`${acc.name} account ${acc.active ? 'activate' : 'suspend'} kar diya gaya.`);
+          });
+
+          usersContainer.appendChild(card);
+        });
+
+        const ordersEl = $('ownerOrdersList');
+        ordersEl.innerHTML = '';
+        state.orders.forEach((ord) => {
+          const isLocked = ord.status === 'ESCROW_LOCKED';
+          const row = document.createElement('div');
+          row.className = 'p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs';
+          row.innerHTML = `
+            <div>
+              <span class="font-extrabold text-slate-900">${escapeHtml(ord.id)}</span>
+              <span class="text-slate-600"> • ${escapeHtml(ord.itemSummary)} (${escapeHtml(formatFromUSD(ord.amountUSD))})</span>
+            </div>
+            ${
+              isLocked
+                ? `<button type="button" data-owner-release="${escapeHtml(ord.id)}" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shrink-0">
+                    Force Release
+                  </button>`
+                : `<span class="font-bold text-emerald-700 shrink-0">Released</span>`
+            }
+          `;
+          if (isLocked) {
+            row.querySelector('[data-owner-release]').addEventListener('click', () => {
+              ord.status = 'RELEASED';
+              const asset = state.shop.payoutAsset;
+              const credit = convertAmount(ord.amountUSD, 'USD', asset);
+              state.wallets[asset] = Number(((state.wallets[asset] || 0) + credit).toFixed(6));
+              addLedgerEntry(`Owner Escrow Release (${ord.id})`, `Released ${formatAssetAmount(credit, asset)} to ${asset} wallet.`);
+              renderOwnerView();
+              renderBuyerOrders();
+              renderSellerView();
+              renderHeaderAndKyc();
+              showToast(`Order ${ord.id} escrow owner ne release kar diya.`);
+            });
+          }
+          ordersEl.appendChild(row);
+        });
+
+        const tList = $('ownerTicketsList');
+        tList.innerHTML = '';
+        if (state.tickets.length === 0) {
+          tList.innerHTML = '<p class="text-slate-400">Koi support ticket nahi hai.</p>';
+        } else {
+          state.tickets.forEach((t) => {
+            const div = document.createElement('div');
+            div.className = 'p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2';
+            div.innerHTML = `
+              <div>
+                <div class="font-bold text-slate-900">${escapeHtml(t.id)} • ${escapeHtml(t.issueType)} (${escapeHtml(t.status || 'Open')})</div>
+                <div class="text-slate-600">${escapeHtml(t.message)}</div>
+              </div>
+              ${
+                t.status === 'Resolved'
+                  ? '<span class="font-bold text-emerald-700 shrink-0">Resolved</span>'
+                  : `<button type="button" data-resolve-tkt="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold shrink-0">Resolve</button>`
+              }
+            `;
+            const btn = div.querySelector('[data-resolve-tkt]');
+            if (btn) {
+              btn.addEventListener('click', () => {
+                t.status = 'Resolved';
+                renderOwnerView();
+                showToast(`Ticket ${t.id} resolve ho gayi.`);
+              });
+            }
+            tList.appendChild(div);
+          });
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // MARKETPLACE, CART, WALLET & SELLER RENDERERS
       // ---------------------------------------------------------------------
       function renderCategoryPills() {
         $('categoryPillsContainer').innerHTML = '';
@@ -1260,10 +1492,11 @@
         });
       }
 
-      // ---------------------------------------------------------------------
-      // CART & CHECKOUT LOGIC
-      // ---------------------------------------------------------------------
       function addToCart(productId) {
+        if (!state.user.active) {
+          showToast('Aapka account suspend hai. Owner se rabta karein.', 'error');
+          return;
+        }
         const prod = state.products.find((p) => p.id === productId);
         if (!prod) return;
         const found = state.cart.find((c) => c.productId === productId);
@@ -1403,9 +1636,6 @@
         showToast(`Order ${newOrder.id} escrow mein lock ho gaya! Delivery Code: ${deliveryCode}`);
       }
 
-      // ---------------------------------------------------------------------
-      // WALLET VIEW RENDERING, DEPOSIT/WITHDRAW & SWAP
-      // ---------------------------------------------------------------------
       function populateWalletSelects() {
         const allAssets = [...FIAT_CURRENCIES, ...CRYPTO_ASSETS];
         const buildOptions = (el) => {
@@ -1446,9 +1676,7 @@
       }
 
       function renderWalletView() {
-        const lockedUSD = state.orders
-          .filter((o) => o.status === 'ESCROW_LOCKED')
-          .reduce((s, o) => s + o.amountUSD, 0);
+        const lockedUSD = state.orders.filter((o) => o.status === 'ESCROW_LOCKED').reduce((s, o) => s + o.amountUSD, 0);
         $('walletEscrowLockedTotal').textContent = formatFromUSD(lockedUSD, state.displayCurrency);
 
         const fiatGrid = $('fiatWalletCardsGrid');
@@ -1497,9 +1725,6 @@
         updateConvertPreview();
       }
 
-      // ---------------------------------------------------------------------
-      // SELLER SHOP & 6-DIGIT ESCROW DELIVERY CODE RELEASE
-      // ---------------------------------------------------------------------
       function renderSellerView() {
         $('sellerShopHeading').textContent = state.shop.name;
         $('shopNameInput').value = state.shop.name;
@@ -1512,7 +1737,8 @@
         } else {
           state.orders.forEach((ord) => {
             const isLocked = ord.status === 'ESCROW_LOCKED';
-            const payoutAmt = convertAmount(ord.amountUSD, 'USD', state.shop.payoutAsset);
+            const netUSD = ord.amountUSD * (1 - state.platformCommissionPct / 100);
+            const payoutAmt = convertAmount(netUSD, 'USD', state.shop.payoutAsset);
             const row = document.createElement('div');
             row.className = 'p-4 rounded-2xl border border-slate-200/80 bg-slate-50/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3';
             row.innerHTML = `
@@ -1524,7 +1750,7 @@
                   </span>
                 </div>
                 <p class="text-xs font-semibold text-slate-700">${escapeHtml(ord.itemSummary)}</p>
-                <p class="text-xs text-slate-500">Escrow Value: ${escapeHtml(formatFromUSD(ord.amountUSD))} → Seller Payout: <strong class="text-slate-800">${escapeHtml(formatAssetAmount(payoutAmt, state.shop.payoutAsset))}</strong></p>
+                <p class="text-xs text-slate-500">Escrow: ${escapeHtml(formatFromUSD(ord.amountUSD))} (Fee ${state.platformCommissionPct}%) → Net Payout: <strong class="text-slate-800">${escapeHtml(formatAssetAmount(payoutAmt, state.shop.payoutAsset))}</strong></p>
               </div>
               ${
                 isLocked
@@ -1548,7 +1774,7 @@
                 }
                 ord.status = 'RELEASED';
                 const asset = state.shop.payoutAsset;
-                const credit = convertAmount(ord.amountUSD, 'USD', asset);
+                const credit = convertAmount(netUSD, 'USD', asset);
                 state.wallets[asset] = Number(((state.wallets[asset] || 0) + credit).toFixed(6));
                 addLedgerEntry(
                   `Escrow Released (${ord.id})`,
@@ -1593,9 +1819,6 @@
         });
       }
 
-      // ---------------------------------------------------------------------
-      // 24/7 SUPPORT TICKETS
-      // ---------------------------------------------------------------------
       function renderSupportTickets() {
         const list = $('supportTicketsList');
         list.innerHTML = '';
@@ -1609,7 +1832,7 @@
           div.innerHTML = `
             <div class="flex items-center justify-between font-bold text-slate-800">
               <span>${escapeHtml(t.id)} • ${escapeHtml(t.issueType)}</span>
-              <span class="text-emerald-700">Open (24/7)</span>
+              <span class="text-emerald-700">${escapeHtml(t.status || 'Open (24/7)')}</span>
             </div>
             <p class="text-slate-600">Order: ${escapeHtml(t.orderId)} — ${escapeHtml(t.message)}</p>
           `;
@@ -1617,11 +1840,9 @@
         });
       }
 
-      // ---------------------------------------------------------------------
-      // BIND ALL EVENTS
-      // ---------------------------------------------------------------------
       function bindEvents() {
         $('brandHomeBtn').addEventListener('click', () => switchView('marketplace'));
+        $('headerAccountBtn').addEventListener('click', () => switchView('account'));
         $('heroOpenShopBtn').addEventListener('click', () => switchView('seller'));
         $('heroOpenWalletBtn').addEventListener('click', () => switchView('wallet'));
         $('goToKycBtn').addEventListener('click', () => switchView('account'));
@@ -1638,6 +1859,7 @@
           renderCartDrawer();
           if (state.activeView === 'wallet') renderWalletView();
           if (state.activeView === 'seller') renderSellerView();
+          if (state.activeView === 'owner') renderOwnerView();
         });
 
         $('catalogSearchInput').addEventListener('input', (e) => {
@@ -1696,6 +1918,7 @@
             orderId: $('ticketOrderIdSelect').value,
             issueType: $('ticketIssueType').value,
             message: msg,
+            status: 'Open',
           });
           $('ticketMessageInput').value = '';
           renderSupportTickets();
@@ -1842,6 +2065,19 @@
           showToast(`"${name}" marketplace mein publish ho gaya!`);
         });
 
+        // Owner Commission Update
+        $('ownerCommissionForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = parseFloat($('ownerCommissionInput').value);
+          if (Number.isNaN(val) || val < 0 || val > 30) {
+            showToast('Platform fee 0% se 30% ke darmiyan rakhein.', 'error');
+            return;
+          }
+          state.platformCommissionPct = val;
+          renderSellerView();
+          showToast(`Platform commission ${val}% set ho gaya.`);
+        });
+
         // Account, Login/Sign-Up, Role Switcher & NIC KYC
         $('authModeLoginBtn').addEventListener('click', () => {
           state.authMode = 'login';
@@ -1869,12 +2105,14 @@
           state.user.email = email;
           state.user.role = role;
           state.user.country = country || state.user.country;
+          if (role === 'owner') state.user.kycVerified = true;
           if (!state.user.avatar.startsWith('data:')) {
             state.user.avatar = `https://placehold.co/120x120/eef2ff/312e81?text=${encodeURIComponent(name.slice(0, 2).toUpperCase())}`;
           }
 
           renderHeaderAndKyc();
           renderAccountView();
+          if (role === 'owner') switchView('owner');
           showToast(`${state.authMode === 'signup' ? 'Account ban gaya' : 'Login mukammal'}: ${name} (${role}).`);
         });
 
@@ -1891,6 +2129,15 @@
           renderAccountView();
           switchView('seller');
           showToast('Seller mode active ho gaya.');
+        });
+
+        $('switchRoleOwnerBtn').addEventListener('click', () => {
+          state.user.role = 'owner';
+          state.user.kycVerified = true;
+          renderHeaderAndKyc();
+          renderAccountView();
+          switchView('owner');
+          showToast('Owner / Admin mode active ho gaya.');
         });
 
         $('profileDetailsForm').addEventListener('submit', (e) => {
@@ -1973,6 +2220,7 @@
         renderBuyerOrders();
         renderWalletView();
         renderSellerView();
+        renderOwnerView();
         renderAccountView();
         updateCartBadge();
         bindEvents();
