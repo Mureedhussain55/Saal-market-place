@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAAL | Crypto Cart & Checkout</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f7f6;color:#17251f}
+header{background:#073d2b;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:29px;font-weight:900;letter-spacing:2px}
+.logo span{color:#8be0a5}
+nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px;font-weight:bold}
+nav a:hover{color:#8be0a5}
+.container{max-width:850px;margin:30px auto;padding:0 5%}
+h1{font-size:26px;margin-bottom:20px;color:#073d2b}
+.cart-list{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+.cart-item{background:white;border:1px solid #e7ece8;border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.item-title{font-size:16px;font-weight:bold;margin-bottom:4px}
+.item-meta{font-size:12px;color:#5c6b62}
+.item-price{font-size:17px;font-weight:bold;color:#087c50}
+.remove-btn{background:#fbe9e7;color:#b71c1c;border:0;padding:8px 12px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px}
+.checkout-box{background:white;border:1px solid #e7ece8;border-radius:14px;padding:22px}
+.summary-row{display:flex;justify-content:space-between;font-size:18px;font-weight:bold;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #e7ece8}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
+select,input{width:100%;padding:11px;border:1px solid #cbd5cf;border-radius:8px;margin-bottom:14px;font-size:14px}
+.wallet-box{background:#f1f6f2;padding:12px;border-radius:8px;font-size:12px;word-break:break-all;border:1px dashed #087c50;margin-bottom:14px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.pay-btn{background:#087c50;color:white;border:0;padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer;flex:1;font-size:14px}
+.pay-btn:hover{background:#065c3c}
+.clear-btn{background:#e7ece8;color:#17251f;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px}
+.empty-box{background:white;border:1px solid #e7ece8;border-radius:12px;padding:30px;text-align:center;color:#53675b}
+.empty-box a{display:inline-block;margin-top:12px;background:#087c50;color:white;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SAAL<span>.</span></div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="index.html#categories">Categories</a>
+    <a href="index.html#products">Products</a>
+    <a href="Login.html">Seller / Login</a>
+    <a href="cart.html">Cart (<span id="cartCount">0</span>)</a>
+  </nav>
+</header>
+
+<div class="container">
+  <h1>Your Crypto Cart</h1>
+  <div id="cartContent"></div>
+</div>
+
+<script>
+const wallets = {
+  'USDT (TRC20)': 'TX9kSAALMarketplaceDemoUSDTWallet8821',
+  'BTC': 'bc1qsaalmarketplacedemobtcwallet9942',
+  'ETH': '0x71CsaalMarketplaceDemoEthWallet3310'
+};
+
+function getCart() {
+  return JSON.parse(localStorage.getItem('saal_cart') || '[]');
+}
+
+function saveCart(cart) {
+  localStorage.setItem('saal_cart', JSON.stringify(cart));
+}
+
+function updateCartCount() {
+  const countEl = document.getElementById('cartCount');
+  if (countEl) countEl.textContent = getCart().length;
+}
+
+function removeItem(index) {
+  const cart = getCart();
+  cart.splice(index, 1);
+  saveCart(cart);
+  renderCart();
+}
+
+function clearCart() {
+  saveCart([]);
+  renderCart();
+}
+
+function updateWalletPreview() {
+  const coinEl = document.getElementById('coinSelect');
+  const walletEl = document.getElementById('walletAddr');
+  if (coinEl && walletEl) {
+    walletEl.textContent = wallets[coinEl.value];
+  }
+}
+
+function checkoutCart() {
+  const cart = getCart();
+  if (!cart.length) return;
+
+  const coin = document.getElementById('coinSelect').value;
+  const txHash = document.getElementById('txInput').value.trim();
+  const total = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
+  const orders = JSON.parse(localStorage.getItem('saal_orders') || '[]');
+
+  orders.push({
+    id: Date.now(),
+    item: cart.map(i => i.title).join(', '),
+    amount: total + ' USDT',
+    coin: coin,
+    txHash: txHash || 'Pending Verification',
+    date: new Date().toLocaleString()
+  });
+
+  localStorage.setItem('saal_orders', JSON.stringify(orders));
+  saveCart([]);
+  alert('Cart Checkout Complete! Total: ' + total + ' USDT via ' + coin + '.');
+  renderCart();
+}
+
+function renderCart() {
+  const cart = getCart();
+  const box = document.getElementById('cartContent');
+  updateCartCount();
+
+  if (!cart.length) {
+    box.innerHTML =
+      '<div class="empty-box">' +
+        '<p>Aapka crypto cart abhi khaali hai.</p>' +
+        '<a href="index.html#products">Browse Products</a>' +
+      '</div>';
+    return;
+  }
+
+  let total = 0;
+  let listHtml = '<div class="cart-list">';
+
+  cart.forEach((item, idx) => {
+    const price = Number(item.price || 0);
+    total += price;
+    listHtml +=
+      '<div class="cart-item">' +
+        '<div>' +
+          '<div class="item-title">' + item.title + '</div>' +
+          '<div class="item-meta">Category: ' + (item.category || 'General') + '</div>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:12px">' +
+          '<div class="item-price">' + price + ' USDT</div>' +
+          '<button class="remove-btn" onclick="removeItem(' + idx + ')">Remove</button>' +
+        '</div>' +
+      '</div>';
+  });
+
+  listHtml += '</div>';
+
+  const checkoutHtml =
+    '<div class="checkout-box">' +
+      '<div class="summary-row"><span>Total Payable</span><span>' + total + ' USDT</span></div>' +
+      '<label for="coinSelect">Select Crypto Network:</label>' +
+      '<select id="coinSelect" onchange="updateWalletPreview()">' +
+        '<option value="USDT (TRC20)">USDT (TRC20 Network)</option>' +
+        '<option value="BTC">Bitcoin (BTC)</option>' +
+        '<option value="ETH">Ethereum (ETH - ERC20)</option>' +
+      '</select>' +
+      '<div class="wallet-box">' +
+        '<strong>Send Payment To Wallet:</strong><br>' +
+        '<span id="walletAddr">' + wallets['USDT (TRC20)'] + '</span>' +
+      '</div>' +
+      '<label for="txInput">Transaction ID / Hash (Optional):</label>' +
+      '<input id="txInput" type="text" placeholder="Enter crypto tx hash...">' +
+      '<div class="btn-row">' +
+        '<button class="clear-btn" onclick="clearCart()">Clear Cart</button>' +
+        '<button class="pay-btn" onclick="checkoutCart()">Confirm Crypto Order</button>' +
+      '</div>' +
+    '</div>';
+
+  box.innerHTML = listHtml + checkoutHtml;
+}
+
+renderCart();
+</script>
+
+</body>
+</html>
