@@ -1,113 +1,167 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAAL - Login & Register</title>
+<title>SAAL | Sign Up & Login</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;font-family:Arial,sans-serif;
- background:#f1f6f2;color:#173b2c;
- display:flex;justify-content:center;align-items:center;
- min-height:100vh;padding:20px
-}
-.container{
- background:white;width:100%;max-width:430px;
- padding:30px;border-radius:16px;
- box-shadow:0 5px 25px #00000012
-}
-.logo{text-align:center;font-size:34px;font-weight:900;color:#075c3b}
-.logo span{color:#dcae38}
-.subtitle{text-align:center;color:#718078;margin:8px 0 25px}
-h2{text-align:center}
-.tabs{display:flex;gap:8px;margin-bottom:22px}
-.tabs button{
- flex:1;padding:12px;border:1px solid #087c50;
- background:white;color:#087c50;border-radius:7px;
- font-weight:bold;cursor:pointer
-}
-.tabs button.active{background:#087c50;color:white}
-label{display:block;margin:13px 0 6px;font-weight:bold;font-size:14px}
-input,select{
- width:100%;padding:13px;border:1px solid #d4ded7;
- border-radius:7px;font-size:15px
-}
-.main-btn{
- width:100%;padding:14px;margin-top:22px;
- background:#087c50;color:white;border:0;
- border-radius:7px;font-size:16px;font-weight:bold;
- cursor:pointer
-}
-.note{font-size:12px;color:#718078;text-align:center;line-height:1.6;margin-top:18px}
-#message{margin-top:15px;text-align:center;color:#087c50;font-size:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f7f6;color:#17251f}
+header{background:#073d2b;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:29px;font-weight:900;letter-spacing:2px}
+.logo span{color:#8be0a5}
+nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px;font-weight:bold}
+nav a:hover{color:#8be0a5}
+.container{max-width:460px;margin:32px auto;padding:0 5%}
+.card{background:white;border:1px solid #e7ece8;border-radius:14px;padding:24px}
+.role-switch{display:flex;gap:8px;margin-bottom:14px}
+.role-btn{flex:1;padding:10px;border:1px solid #073d2b;background:white;color:#073d2b;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px}
+.role-btn.active{background:#073d2b;color:white}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tab-btn{flex:1;padding:8px;border:1px solid #cbd5cf;background:#f5f7f6;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px}
+.tab-btn.active{background:#087c50;color:white;border-color:#087c50}
+h1{font-size:21px;color:#073d2b;margin-bottom:6px}
+p.sub{font-size:13px;color:#53675b;margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:5px}
+input{width:100%;padding:10px;border:1px solid #cbd5cf;border-radius:8px;margin-bottom:12px;font-size:14px}
+.submit-btn{width:100%;background:#087c50;color:white;border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:15px}
+.submit-btn:hover{background:#065c3c}
+.msg{margin-top:12px;font-size:13px;font-weight:bold;color:#087c50}
+.err{margin-top:12px;font-size:13px;font-weight:bold;color:#b71c1c}
 </style>
 </head>
 <body>
+
+<header>
+  <div class="logo">SAAL<span>.</span></div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="cart.html">Cart</a>
+    <a href="product-upload.html">Upload Product</a>
+    <a href="seller-dashboard.html">Dashboard</a>
+  </nav>
+</header>
+
 <div class="container">
- <div class="logo">SAAL<span>.</span></div>
- <p class="subtitle">Global Shopping Marketplace</p>
+  <div class="card">
+    <div class="role-switch">
+      <button type="button" id="buyerRoleBtn" class="role-btn active" onclick="setRole('buyer')">Buyer Account</button>
+      <button type="button" id="sellerRoleBtn" class="role-btn" onclick="setRole('seller')">Seller Account</button>
+    </div>
 
- <div class="tabs">
-  <button class="active" id="loginTab" onclick="showForm('login')">Login</button>
-  <button id="registerTab" onclick="showForm('register')">Register</button>
- </div>
+    <div class="tabs">
+      <button type="button" id="signupTab" class="tab-btn active" onclick="setMode('signup')">Create Account</button>
+      <button type="button" id="loginTab" class="tab-btn" onclick="setMode('login')">Login</button>
+    </div>
 
- <form id="accountForm" onsubmit="submitForm(event)">
-  <div id="nameField" style="display:none">
-   <label>Full Name</label>
-   <input type="text" id="fullname" placeholder="Enter your name">
+    <form id="authForm" onsubmit="handleAuth(event)">
+      <h1 id="formTitle">Create Buyer Account</h1>
+      <p class="sub" id="formSub">Apna product buy karne ke liye account banayein.</p>
+
+      <div id="nameGroup">
+        <label id="nameLabel" for="nameInput">Full Name</label>
+        <input id="nameInput" type="text" required placeholder="Enter your name">
+      </div>
+
+      <label for="emailInput">Email or Username</label>
+      <input id="emailInput" type="text" required placeholder="you@example.com">
+
+      <label for="passInput">Password</label>
+      <input id="passInput" type="password" required placeholder="Enter password">
+
+      <button type="submit" id="submitBtn" class="submit-btn">Create Account & Continue</button>
+      <div id="statusBox"></div>
+    </form>
   </div>
-
-  <label>Email Address</label>
-  <input type="email" id="email" placeholder="Enter your email" required>
-
-  <label>Password</label>
-  <input type="password" id="password" placeholder="Enter password" required minlength="8">
-
-  <div id="roleField" style="display:none">
-   <label>Account Type</label>
-   <select id="role">
-    <option value="Customer">Customer</option>
-    <option value="Seller">Seller</option>
-   </select>
-  </div>
-
-  <button class="main-btn" id="submitBtn" type="submit">Login</button>
- </form>
-
- <div id="message"></div>
- <p class="note">
-  SAAL Marketplace<br>
-  Your shopping destination.
-  <br><br>
-  This is a demonstration page. Secure account registration
-  and login will be connected to the database in a later step.
- </p>
 </div>
 
 <script>
-let currentForm='login';
+let role = 'buyer';
+let mode = 'signup';
 
-function showForm(type){
- currentForm=type;
- document.getElementById('nameField').style.display=
- type==='register'?'block':'none';
- document.getElementById('roleField').style.display=
- type==='register'?'block':'none';
- document.getElementById('submitBtn').textContent=
- type==='register'?'Create Account':'Login';
- document.getElementById('loginTab').classList.toggle('active',type==='login');
- document.getElementById('registerTab').classList.toggle('active',type==='register');
- document.getElementById('message').textContent='';
+function updateUI() {
+  document.getElementById('buyerRoleBtn').classList.toggle('active', role === 'buyer');
+  document.getElementById('sellerRoleBtn').classList.toggle('active', role === 'seller');
+  document.getElementById('signupTab').classList.toggle('active', mode === 'signup');
+  document.getElementById('loginTab').classList.toggle('active', mode === 'login');
+
+  const nameGroup = document.getElementById('nameGroup');
+  const nameInput = document.getElementById('nameInput');
+  const titleEl = document.getElementById('formTitle');
+  const subEl = document.getElementById('formSub');
+  const nameLabel = document.getElementById('nameLabel');
+  const submitBtn = document.getElementById('submitBtn');
+  document.getElementById('statusBox').textContent = '';
+
+  if (mode === 'signup') {
+    nameGroup.style.display = 'block';
+    nameInput.required = true;
+    if (role === 'buyer') {
+      titleEl.textContent = 'Create Buyer Account';
+      subEl.textContent = 'Apna selected product buy karne ke liye account banayein.';
+      nameLabel.textContent = 'Full Name';
+      nameInput.placeholder = 'e.g. Ali Khan';
+      submitBtn.textContent = 'Create Account & Return to Cart';
+    } else {
+      titleEl.textContent = 'Create Seller Account';
+      subEl.textContent = 'Apni shop banayein aur crypto marketplace par products bechein.';
+      nameLabel.textContent = 'Store / Shop Name';
+      nameInput.placeholder = 'e.g. SAAL Official Store';
+      submitBtn.textContent = 'Create Seller Account';
+    }
+  } else {
+    nameGroup.style.display = 'none';
+    nameInput.required = false;
+    titleEl.textContent = role === 'buyer' ? 'Buyer Login' : 'Seller Login';
+    subEl.textContent = role === 'buyer' ? 'Login kar ke apna order complete karein.' : 'Apne seller dashboard par jayein.';
+    submitBtn.textContent = 'Login & Continue';
+  }
 }
 
-function submitForm(event){
- event.preventDefault();
- document.getElementById('message').textContent=
- 'Demo only: Secure account system is not connected yet.';
+function setRole(newRole) { role = newRole; updateUI(); }
+function setMode(newMode) { mode = newMode; updateUI(); }
+
+function handleAuth(e) {
+  e.preventDefault();
+  const nameVal = document.getElementById('nameInput').value.trim();
+  const email = document.getElementById('emailInput').value.trim().toLowerCase();
+  const password = document.getElementById('passInput').value;
+  const statusEl = document.getElementById('statusBox');
+
+  const listKey = role === 'buyer' ? 'saal_buyers' : 'saal_sellers';
+  const activeKey = role === 'buyer' ? 'saal_active_buyer' : 'saal_active_seller';
+  const users = JSON.parse(localStorage.getItem(listKey) || '[]');
+
+  if (mode === 'signup') {
+    if (users.some(u => u.email === email)) {
+      statusEl.className = 'err';
+      statusEl.textContent = 'Is email se account pehle se maujood hai. Login tab use karein.';
+      return;
+    }
+    const newUser = role === 'buyer'
+      ? { name: nameVal, email, password }
+      : { shopName: nameVal, email, password };
+    users.push(newUser);
+    localStorage.setItem(listKey, JSON.stringify(users));
+    localStorage.setItem(activeKey, JSON.stringify(newUser));
+  } else {
+    const match = users.find(u => u.email === email && u.password === password);
+    if (!match) {
+      statusEl.className = 'err';
+      statusEl.textContent = 'Galat email ya password. Pehle Create Account karein.';
+      return;
+    }
+    localStorage.setItem(activeKey, JSON.stringify(match));
+  }
+
+  statusEl.className = 'msg';
+  statusEl.textContent = 'Kamyab! Aage le ja rahe hain...';
+  setTimeout(() => {
+    window.location.href = role === 'buyer' ? 'cart.html' : 'product-upload.html';
+  }, 600);
 }
 </script>
+
 </body>
 </html>
