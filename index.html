@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,43 +10,28 @@ body{font-family:Arial,sans-serif;background:#f5f7f6;color:#17251f}
 header{background:#073d2b;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .logo{font-size:29px;font-weight:900;letter-spacing:2px}
 .logo span{color:#8be0a5}
-nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-nav a{color:white;text-decoration:none;font-size:14px}
-.hero{background:linear-gradient(120deg,#073d2b,#087c50);color:white;padding:65px 7%;text-align:center}
-.hero h1{font-size:38px;margin-bottom:15px}
-.hero p{font-size:16px;color:#d9eee3;margin-bottom:25px}
-.search{max-width:550px;margin:auto;display:flex;background:white;border-radius:8px;overflow:hidden}
-.search input{flex:1;min-width:0;padding:16px;border:0;outline:none;font-size:15px}
-.search button{background:#f4b942;border:0;padding:0 20px;font-weight:bold}
-section{padding:35px 5%}
-.heading{font-size:25px;margin-bottom:22px}
-.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.category{background:white;border-radius:12px;padding:23px 8px;text-align:center;cursor:pointer;border:1px solid #e7ece8}
-.category .emoji{font-size:34px;margin-bottom:10px}
-.category strong{font-size:14px}
-.category:active{background:#e0f5e8}
-.products{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.product{background:white;border-radius:12px;overflow:hidden;border:1px solid #e7ece8}
-.product-img{height:135px;display:flex;align-items:center;justify-content:center;font-size:65px;background:#e9f3ed}
-.product-info{padding:14px}
-.product-info h3{font-size:16px;margin-bottom:9px}
-.price{color:#087c50;font-weight:bold;font-size:17px;margin-bottom:12px}
-.buy{background:#087c50;color:white;border:0;padding:11px;width:100%;border-radius:6px;font-weight:bold;cursor:pointer}
-.buy:hover{background:#065c3c}
-.tag{font-size:11px;color:#66756c;margin-bottom:8px}
-.empty{text-align:center;padding:25px;grid-column:1/-1}
-.crypto{background:#e5f2e9;text-align:center;padding:35px 15px}
-.crypto h2{margin-bottom:12px}
-.crypto p{color:#53675b;line-height:1.7}
-footer{background:#073d2b;color:white;text-align:center;padding:28px 15px;line-height:2}
-footer a{color:#8be0a5;text-decoration:none}
-@media(max-width:650px){
-.hero h1{font-size:29px}
-.categories{grid-template-columns:repeat(2,1fr)}
-.products{grid-template-columns:repeat(2,1fr);gap:10px}
-.product-img{height:110px}
-nav{gap:12px}
-}
+nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px;font-weight:bold}
+nav a:hover{color:#8be0a5}
+.hero{background:linear-gradient(135deg,#073d2b,#0c6b47);color:white;padding:44px 5%;text-align:center}
+.hero h1{font-size:32px;margin-bottom:10px}
+.hero p{font-size:15px;opacity:.92;margin-bottom:20px}
+.search-box{max-width:520px;margin:0 auto;display:flex;background:white;border-radius:8px;overflow:hidden}
+.search-box input{flex:1;padding:12px 14px;border:0;font-size:14px;outline:none}
+.search-box button{background:#e9a825;color:#17251f;border:0;padding:0 20px;font-weight:bold;cursor:pointer;font-size:14px}
+.section{max-width:1050px;margin:28px auto;padding:0 5%}
+.section h2{font-size:24px;color:#073d2b;margin-bottom:16px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.cat-card{background:white;border:1px solid #e7ece8;border-radius:12px;padding:18px;text-align:center;cursor:pointer;font-weight:bold}
+.cat-card:hover{border-color:#087c50}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.prod-card{background:white;border:1px solid #e7ece8;border-radius:12px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.prod-cat{font-size:12px;color:#5c6b62;margin-bottom:4px}
+.prod-title{font-size:17px;font-weight:bold;margin-bottom:6px}
+.prod-price{font-size:16px;font-weight:bold;color:#087c50}
+.buy-btn{width:100%;background:#087c50;color:white;border:0;padding:11px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px}
+.buy-btn:hover{background:#065c3c}
+footer{background:#073d2b;color:white;text-align:center;padding:20px 5%;margin-top:36px;font-size:13px}
 </style>
 </head>
 <body>
@@ -55,130 +39,126 @@ nav{gap:12px}
 <header>
   <div class="logo">SAAL<span>.</span></div>
   <nav>
-    <a href="#home">Home</a>
+    <a href="index.html">Home</a>
     <a href="#categories">Categories</a>
     <a href="#products">Products</a>
-    <a href="#contact">Contact</a>
+    <a href="login.html">Login / Seller</a>
+    <a href="cart.html">Cart (<span id="cartCount">0</span>)</a>
   </nav>
 </header>
 
-<div class="hero" id="home">
+<section class="hero">
   <h1>Welcome to SAAL Marketplace</h1>
   <p>Buy and Sell Anything. Shop Globally with Digital Currency.</p>
-  <div class="search">
-    <input id="search" type="search" placeholder="Search clothes, fruits, electronics...">
-    <button onclick="searchProducts()">Search</button>
-  </div>
-</div>
+  <form class="search-box" onsubmit="searchProducts(event)">
+    <input id="searchInput" type="text" placeholder="Search clothes, fruits, electronics...">
+    <button type="submit">Search</button>
+  </form>
+</section>
 
-<section id="categories">
-  <h2 class="heading">Shop by Category</h2>
-  <div class="categories">
-    <div class="category" onclick="filterProducts('Clothes')">
-      <div class="emoji">👕</div><strong>Clothes</strong>
-    </div>
-    <div class="category" onclick="filterProducts('Fruits')">
-      <div class="emoji">🍎</div><strong>Fruits</strong>
-    </div>
-    <div class="category" onclick="filterProducts('Vegetables')">
-      <div class="emoji">🥦</div><strong>Vegetables</strong>
-    </div>
-    <div class="category" onclick="filterProducts('Electronics')">
-      <div class="emoji">📱</div><strong>Electronics</strong>
-    </div>
+<section class="section" id="categories">
+  <h2>Shop by Category</h2>
+  <div class="cat-grid">
+    <div class="cat-card" onclick="filterCategory('All')">All Products</div>
+    <div class="cat-card" onclick="filterCategory('Clothes')">Clothes</div>
+    <div class="cat-card" onclick="filterCategory('Fruits')">Fruits</div>
+    <div class="cat-card" onclick="filterCategory('Vegetables')">Vegetables</div>
+    <div class="cat-card" onclick="filterCategory('Electronics')">Electronics</div>
   </div>
 </section>
 
-<section id="products">
-  <h2 class="heading">Featured Products</h2>
-  <div class="products" id="productList">
-
-    <div class="product" data-category="Clothes">
-      <div class="product-img">👕</div>
-      <div class="product-info">
-        <div class="tag">Clothes</div>
-        <h3>Premium T-Shirt</h3>
-        <div class="price">PKR 1,500</div>
-        <button class="buy" onclick="buyProduct('Premium T-Shirt')">Buy Now</button>
-      </div>
-    </div>
-
-    <div class="product" data-category="Fruits">
-      <div class="product-img">🍎</div>
-      <div class="product-info">
-        <div class="tag">Fruits</div>
-        <h3>Fresh Apples</h3>
-        <div class="price">PKR 350 / kg</div>
-        <button class="buy" onclick="buyProduct('Fresh Apples')">Buy Now</button>
-      </div>
-    </div>
-
-    <div class="product" data-category="Vegetables">
-      <div class="product-img">🥦</div>
-      <div class="product-info">
-        <div class="tag">Vegetables</div>
-        <h3>Fresh Vegetables</h3>
-        <div class="price">PKR 200 / kg</div>
-        <button class="buy" onclick="buyProduct('Fresh Vegetables')">Buy Now</button>
-      </div>
-    </div>
-
-    <div class="product" data-category="Electronics">
-      <div class="product-img">🎧</div>
-      <div class="product-info">
-        <div class="tag">Electronics</div>
-        <h3>Wireless Headphones</h3>
-        <div class="price">PKR 2,500</div>
-        <button class="buy" onclick="buyProduct('Wireless Headphones')">Buy Now</button>
-      </div>
-    </div>
-
-  </div>
+<section class="section" id="products">
+  <h2>Featured Products</h2>
+  <div class="prod-grid" id="productList"></div>
 </section>
 
-<div class="crypto">
-  <h2>🌍 Shop with SAAL</h2>
-  <p>Explore products from different sellers.<br>
-  Digital currency payment integration is coming soon.</p>
-</div>
-
-<footer id="contact">
-  <div class="logo">SAAL<span>.</span></div>
-  <p>Global Crypto Marketplace</p>
-  <p>Buy • Sell • Connect</p>
-  <p>© 2026 SAAL Marketplace. All rights reserved.</p>
+<footer>
+  SAAL. Global Crypto & Card Marketplace
 </footer>
 
 <script>
-function filterProducts(category){
-  document.querySelectorAll('.product').forEach(p=>{
-    p.style.display=p.dataset.category===category?'block':'none';
-  });
-  document.getElementById('products').scrollIntoView();
-}
-function searchProducts(){
-  const q=document.getElementById('search').value.toLowerCase();
-  document.querySelectorAll('.product').forEach(p=>{
-    p.style.display=p.innerText.toLowerCase().includes(q)?'block':'none';
-  });
-  document.getElementById('products').scrollIntoView();
-}
-function buyProduct(name){
-  alert('You selected '+name+'. Online ordering will be available soon!');
-}
-    document.addEventListener('DOMContentLoaded', () => {
-    const grid = document.getElementById('productList');
-    const saved = JSON.parse(localStorage.getItem('saal_marketplace_products') || '[]');
-    if (!grid || !saved.length) return;
+const defaultProducts = [
+  { title: 'Premium T-Shirt', price: 15, category: 'Clothes' },
+  { title: 'Fresh Apples', price: 5, category: 'Fruits' },
+  { title: 'Fresh Vegetables', price: 4, category: 'Vegetables' },
+  { title: 'Wireless Headphones', price: 25, category: 'Electronics' }
+];
 
-      saved.forEach(p => {
-    const card = document.createElement('div');
-    card.className = 'product';
-    card.dataset.category = p.category || '';
-    card.innerHTML = '<img src="' + p.image + '" alt="' + p.title + '" style="width:100%;height:140px;object-fit:cover;border-radius:8px;margin-bottom:8px;"><h3>' + p.title + '</h3><p>' + p.desc + '</p><strong>' + p.price + ' USDT</strong><button onclick="buyProduct(\'' + String(p.title).replace(/'/g, "\\'") + '\')">Buy with Crypto</button>';
-    grid.appendChild(card);
+function getAllProducts() {
+  const uploaded = JSON.parse(localStorage.getItem('saal_marketplace_products') || '[]');
+  return [...uploaded, ...defaultProducts];
+}
+
+function getCart() {
+  return JSON.parse(localStorage.getItem('saal_cart') || '[]');
+}
+
+function updateCartCount() {
+  const el = document.getElementById('cartCount');
+  if (el) el.textContent = getCart().length;
+}
+
+function buyNowProduct(title, price, category) {
+  const cart = getCart();
+  cart.push({
+    title: title,
+    price: Number(price || 0),
+    category: category || 'General'
   });
-  });
+  localStorage.setItem('saal_cart', JSON.stringify(cart));
+  updateCartCount();
+  window.location.href = 'cart.html';
+}
+
+function renderProducts(items) {
+  const box = document.getElementById('productList');
+  if (!items.length) {
+    box.innerHTML = '<p>Koi product nahi mila.</p>';
+    return;
+  }
+
+  box.innerHTML = items.map(p => {
+    const safeTitle = String(p.title || 'Product').replace(/'/g, "\\'");
+    const safeCat = String(p.category || 'General').replace(/'/g, "\\'");
+    const priceNum = Number(p.price || 0);
+    return (
+      '<div class="prod-card">' +
+        '<div>' +
+          '<div class="prod-cat">' + p.category + '</div>' +
+          '<div class="prod-title">' + p.title + '</div>' +
+          '<div class="prod-price">' + priceNum + ' USDT</div>' +
+        '</div>' +
+        '<button class="buy-btn" onclick="buyNowProduct(\'' + safeTitle + '\', ' + priceNum + ', \'' + safeCat + '\')">Buy Now</button>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+function filterCategory(cat) {
+  const all = getAllProducts();
+  if (cat === 'All') {
+    renderProducts(all);
+  } else {
+    renderProducts(all.filter(p => String(p.category || '').toLowerCase() === cat.toLowerCase()));
+  }
+}
+
+function searchProducts(e) {
+  e.preventDefault();
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const all = getAllProducts();
+  if (!q) {
+    renderProducts(all);
+    return;
+  }
+  renderProducts(all.filter(p =>
+    String(p.title || '').toLowerCase().includes(q) ||
+    String(p.category || '').toLowerCase().includes(q)
+  ));
+}
+
+updateCartCount();
+renderProducts(getAllProducts());
 </script>
 
 </body>
