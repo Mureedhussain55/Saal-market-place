@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAAL | Global Marketplace</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f7f6;color:#17251f}
+header{background:#073d2b;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:29px;font-weight:900;letter-spacing:2px}
+.logo span{color:#8be0a5}
+nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+.hero{background:linear-gradient(120deg,#073d2b,#087c50);color:white;padding:65px 7%;text-align:center}
+.hero h1{font-size:38px;margin-bottom:15px}
+.hero p{font-size:16px;color:#d9eee3;margin-bottom:25px}
+.search{max-width:550px;margin:auto;display:flex;background:white;border-radius:8px;overflow:hidden}
+.search input{flex:1;min-width:0;padding:16px;border:0;outline:none;font-size:15px}
+.search button{background:#f4b942;border:0;padding:0 20px;font-weight:bold}
+section{padding:35px 5%}
+.heading{font-size:25px;margin-bottom:22px}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.category{background:white;border-radius:12px;padding:23px 8px;text-align:center;cursor:pointer;border:1px solid #e7ece8}
+.category .emoji{font-size:34px;margin-bottom:10px}
+.category strong{font-size:14px}
+.category:active{background:#e0f5e8}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.product{background:white;border-radius:12px;overflow:hidden;border:1px solid #e7ece8}
+.product-img{height:135px;display:flex;align-items:center;justify-content:center;font-size:65px;background:#e9f3ed}
+.product-info{padding:14px}
+.product-info h3{font-size:16px;margin-bottom:9px}
+.price{color:#087c50;font-weight:bold;font-size:17px;margin-bottom:12px}
+.buy{background:#087c50;color:white;border:0;padding:11px;width:100%;border-radius:6px;font-weight:bold;cursor:pointer}
+.buy:hover{background:#065c3c}
+.tag{font-size:11px;color:#66756c;margin-bottom:8px}
+.empty{text-align:center;padding:25px;grid-column:1/-1}
+.crypto{background:#e5f2e9;text-align:center;padding:35px 15px}
+.crypto h2{margin-bottom:12px}
+.crypto p{color:#53675b;line-height:1.7}
+footer{background:#073d2b;color:white;text-align:center;padding:28px 15px;line-height:2}
+footer a{color:#8be0a5;text-decoration:none}
+@media(max-width:650px){
+.hero h1{font-size:29px}
+.categories{grid-template-columns:repeat(2,1fr)}
+.products{grid-template-columns:repeat(2,1fr);gap:10px}
+.product-img{height:110px}
+nav{gap:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SAAL<span>.</span></div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#categories">Categories</a>
+    <a href="#products">Products</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<div class="hero" id="home">
+  <h1>Welcome to SAAL Marketplace</h1>
+  <p>Buy and Sell Anything. Shop Globally with Digital Currency.</p>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search clothes, fruits, electronics...">
+    <button onclick="searchProducts()">Search</button>
+  </div>
+</div>
+
+<section id="categories">
+  <h2 class="heading">Shop by Category</h2>
+  <div class="categories">
+    <div class="category" onclick="filterProducts('Clothes')">
+      <div class="emoji">👕</div><strong>Clothes</strong>
+    </div>
+    <div class="category" onclick="filterProducts('Fruits')">
+      <div class="emoji">🍎</div><strong>Fruits</strong>
+    </div>
+    <div class="category" onclick="filterProducts('Vegetables')">
+      <div class="emoji">🥦</div><strong>Vegetables</strong>
+    </div>
+    <div class="category" onclick="filterProducts('Electronics')">
+      <div class="emoji">📱</div><strong>Electronics</strong>
+    </div>
+  </div>
+</section>
+
+<section id="products">
+  <h2 class="heading">Featured Products</h2>
+  <div class="products" id="productList">
+
+    <div class="product" data-category="Clothes">
+      <div class="product-img">👕</div>
+      <div class="product-info">
+        <div class="tag">Clothes</div>
+        <h3>Premium T-Shirt</h3>
+        <div class="price">PKR 1,500</div>
+        <button class="buy" onclick="buyProduct('Premium T-Shirt')">Buy Now</button>
+      </div>
+    </div>
+
+    <div class="product" data-category="Fruits">
+      <div class="product-img">🍎</div>
+      <div class="product-info">
+        <div class="tag">Fruits</div>
+        <h3>Fresh Apples</h3>
+        <div class="price">PKR 350 / kg</div>
+        <button class="buy" onclick="buyProduct('Fresh Apples')">Buy Now</button>
+      </div>
+    </div>
+
+    <div class="product" data-category="Vegetables">
+      <div class="product-img">🥦</div>
+      <div class="product-info">
+        <div class="tag">Vegetables</div>
+        <h3>Fresh Vegetables</h3>
+        <div class="price">PKR 200 / kg</div>
+        <button class="buy" onclick="buyProduct('Fresh Vegetables')">Buy Now</button>
+      </div>
+    </div>
+
+    <div class="product" data-category="Electronics">
+      <div class="product-img">🎧</div>
+      <div class="product-info">
+        <div class="tag">Electronics</div>
+        <h3>Wireless Headphones</h3>
+        <div class="price">PKR 2,500</div>
+        <button class="buy" onclick="buyProduct('Wireless Headphones')">Buy Now</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="crypto">
+  <h2>🌍 Shop with SAAL</h2>
+  <p>Explore products from different sellers.<br>
+  Digital currency payment integration is coming soon.</p>
+</div>
+
+<footer id="contact">
+  <div class="logo">SAAL<span>.</span></div>
+  <p>Global Crypto Marketplace</p>
+  <p>Buy • Sell • Connect</p>
+  <p>© 2026 SAAL Marketplace. All rights reserved.</p>
+</footer>
+
+<script>
+function filterProducts(category){
+  document.querySelectorAll('.product').forEach(p=>{
+    p.style.display=p.dataset.category===category?'block':'none';
+  });
+  document.getElementById('products').scrollIntoView();
+}
+function searchProducts(){
+  const q=document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('.product').forEach(p=>{
+    p.style.display=p.innerText.toLowerCase().includes(q)?'block':'none';
+  });
+  document.getElementById('products').scrollIntoView();
+}
+function buyProduct(name){
+  alert('You selected '+name+'. Online ordering will be available soon!');
+}
+</script>
+
+</body>
+</html>
