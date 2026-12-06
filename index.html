@@ -24,10 +24,12 @@ nav a:hover{color:#8be0a5}
 .cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
 .cat-card{background:white;border:1px solid #e7ece8;border-radius:12px;padding:18px;text-align:center;cursor:pointer;font-weight:bold}
 .cat-card:hover{border-color:#087c50}
-.prod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px}
 .prod-card{background:white;border:1px solid #e7ece8;border-radius:12px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.prod-img{width:100%;height:145px;object-fit:cover;border-radius:8px;margin-bottom:8px;background:#f5f7f6}
 .prod-cat{font-size:12px;color:#5c6b62;margin-bottom:4px}
 .prod-title{font-size:17px;font-weight:bold;margin-bottom:6px}
+.prod-seller{font-size:12px;color:#3d4f45;margin-bottom:6px}
 .prod-price{font-size:16px;font-weight:bold;color:#087c50}
 .buy-btn{width:100%;background:#087c50;color:white;border:0;padding:11px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px}
 .buy-btn:hover{background:#065c3c}
@@ -42,6 +44,7 @@ footer{background:#073d2b;color:white;text-align:center;padding:20px 5%;margin-t
     <a href="index.html">Home</a>
     <a href="#categories">Categories</a>
     <a href="#products">Products</a>
+    <a href="profile.html">Profile</a>
     <a href="login.html">Login / Seller</a>
     <a href="cart.html">Cart (<span id="cartCount">0</span>)</a>
   </nav>
@@ -98,12 +101,15 @@ function updateCartCount() {
   if (el) el.textContent = getCart().length;
 }
 
-function buyNowProduct(title, price, category) {
+function buyNowProduct(title, price, category, sellerEmail, sellerShop, sellerContact) {
   const cart = getCart();
   cart.push({
     title: title,
     price: Number(price || 0),
-    category: category || 'General'
+    category: category || 'General',
+    sellerEmail: sellerEmail || '',
+    sellerShop: sellerShop || '',
+    sellerContact: sellerContact || ''
   });
   localStorage.setItem('saal_cart', JSON.stringify(cart));
   updateCartCount();
@@ -120,15 +126,33 @@ function renderProducts(items) {
   box.innerHTML = items.map(p => {
     const safeTitle = String(p.title || 'Product').replace(/'/g, "\\'");
     const safeCat = String(p.category || 'General').replace(/'/g, "\\'");
+    const safeSellerEmail = String(p.sellerEmail || '').replace(/'/g, "\\'");
+    const safeSellerShop = String(p.sellerShop || '').replace(/'/g, "\\'");
+    const safeSellerContact = String(p.sellerContact || '').replace(/'/g, "\\'");
     const priceNum = Number(p.price || 0);
+
+    const imgHtml = p.image
+      ? '<img src="' + p.image + '" alt="' + p.title + '" class="prod-img">'
+      : '';
+
+    const sellerInfoHtml = (p.sellerShop || p.sellerContact)
+      ? '<div class="prod-seller">' +
+          (p.sellerShop ? 'Shop: ' + p.sellerShop : '') +
+          (p.sellerShop && p.sellerContact ? ' • ' : '') +
+          (p.sellerContact ? 'Delivery: ' + p.sellerContact : '') +
+        '</div>'
+      : '';
+
     return (
       '<div class="prod-card">' +
         '<div>' +
+          imgHtml +
           '<div class="prod-cat">' + p.category + '</div>' +
           '<div class="prod-title">' + p.title + '</div>' +
+          sellerInfoHtml +
           '<div class="prod-price">' + priceNum + ' USDT</div>' +
         '</div>' +
-        '<button class="buy-btn" onclick="buyNowProduct(\'' + safeTitle + '\', ' + priceNum + ', \'' + safeCat + '\')">Buy Now</button>' +
+        '<button class="buy-btn" onclick="buyNowProduct(\'' + safeTitle + '\', ' + priceNum + ', \'' + safeCat + '\', \'' + safeSellerEmail + '\', \'' + safeSellerShop + '\', \'' + safeSellerContact + '\')">Buy Now</button>' +
       '</div>'
     );
   }).join('');
