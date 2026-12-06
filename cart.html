@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAAL | Crypto Cart & Checkout</title>
+<title>SAAL | Cart & Checkout (Crypto / Card)</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f5f7f6;color:#17251f}
@@ -23,9 +23,15 @@ h1{font-size:26px;margin-bottom:20px;color:#073d2b}
 .remove-btn{background:#fbe9e7;color:#b71c1c;border:0;padding:8px 12px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px}
 .checkout-box{background:white;border:1px solid #e7ece8;border-radius:14px;padding:22px}
 .summary-row{display:flex;justify-content:space-between;font-size:18px;font-weight:bold;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #e7ece8}
+.method-tabs{display:flex;gap:10px;margin-bottom:16px}
+.method-btn{flex:1;padding:11px;border:1px solid #cbd5cf;background:#f5f7f6;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px;color:#17251f}
+.method-btn.active{background:#073d2b;color:white;border-color:#073d2b}
 label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
 select,input{width:100%;padding:11px;border:1px solid #cbd5cf;border-radius:8px;margin-bottom:14px;font-size:14px}
+.card-row{display:flex;gap:12px}
+.card-row > div{flex:1}
 .wallet-box{background:#f1f6f2;padding:12px;border-radius:8px;font-size:12px;word-break:break-all;border:1px dashed #087c50;margin-bottom:14px}
+.note-box{background:#fff8e1;border:1px solid #ffe082;color:#6d4c00;padding:10px 12px;border-radius:8px;font-size:12px;margin-bottom:14px}
 .btn-row{display:flex;gap:10px;flex-wrap:wrap}
 .pay-btn{background:#087c50;color:white;border:0;padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer;flex:1;font-size:14px}
 .pay-btn:hover{background:#065c3c}
@@ -42,17 +48,19 @@ select,input{width:100%;padding:11px;border:1px solid #cbd5cf;border-radius:8px;
     <a href="index.html">Home</a>
     <a href="index.html#categories">Categories</a>
     <a href="index.html#products">Products</a>
-    <a href="Login.html">Seller / Login</a>
+    <a href="login.html">Account / Login</a>
     <a href="cart.html">Cart (<span id="cartCount">0</span>)</a>
   </nav>
 </header>
 
 <div class="container">
-  <h1>Your Crypto Cart</h1>
+  <h1>Your Cart & Checkout</h1>
   <div id="cartContent"></div>
 </div>
 
 <script>
+let selectedMethod = 'crypto';
+
 const wallets = {
   'USDT (TRC20)': 'TX9kSAALMarketplaceDemoUSDTWallet8821',
   'BTC': 'bc1qsaalmarketplacedemobtcwallet9942',
@@ -84,6 +92,14 @@ function clearCart() {
   renderCart();
 }
 
+function switchPaymentMethod(method) {
+  selectedMethod = method;
+  document.getElementById('cryptoTab').classList.toggle('active', method === 'crypto');
+  document.getElementById('cardTab').classList.toggle('active', method === 'card');
+  document.getElementById('cryptoSection').style.display = method === 'crypto' ? 'block' : 'none';
+  document.getElementById('cardSection').style.display = method === 'card' ? 'block' : 'none';
+}
+
 function updateWalletPreview() {
   const coinEl = document.getElementById('coinSelect');
   const walletEl = document.getElementById('walletAddr');
@@ -93,27 +109,68 @@ function updateWalletPreview() {
 }
 
 function checkoutCart() {
+  const activeBuyer = JSON.parse(localStorage.getItem('saal_active_buyer') || 'null');
+  if (!activeBuyer) {
+    alert('Product buy karne ke liye pehle Buyer Account banayein ya Login karein.');
+    window.location.href = 'login.html';
+    return;
+  }
+
   const cart = getCart();
   if (!cart.length) return;
 
-  const coin = document.getElementById('coinSelect').value;
-  const txHash = document.getElementById('txInput').value.trim();
   const total = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
   const orders = JSON.parse(localStorage.getItem('saal_orders') || '[]');
 
-  orders.push({
-    id: Date.now(),
-    item: cart.map(i => i.title).join(', '),
-    amount: total + ' USDT',
-    coin: coin,
-    txHash: txHash || 'Pending Verification',
-    date: new Date().toLocaleString()
-  });
+  if (selectedMethod === 'crypto') {
+    const coin = document.getElementById('coinSelect').value;
+    const txHash = document.getElementById('txInput').value.trim();
 
-  localStorage.setItem('saal_orders', JSON.stringify(orders));
-  saveCart([]);
-  alert('Cart Checkout Complete! Total: ' + total + ' USDT via ' + coin + '.');
-  renderCart();
+    orders.push({
+      id: Date.now(),
+      buyerName: activeBuyer.name || activeBuyer.email,
+      buyerEmail: activeBuyer.email,
+      item: cart.map(i => i.title).join(', '),
+      amount: total + ' USDT',
+      paymentMethod: 'Crypto',
+      coin: coin,
+      txHash: txHash || 'Pending Verification',
+      date: new Date().toLocaleString()
+    });
+
+    localStorage.setItem('saal_orders', JSON.stringify(orders));
+    saveCart([]);
+    alert('Crypto Order Complete! Total: ' + total + ' USDT via ' + coin + '.');
+    renderCart();
+  } else {
+    const holder = document.getElementById('cardHolder').value.trim();
+    const rawNum = document.getElementById('cardNumber').value.replace(/\s+/g, '');
+    const expiry = document.getElementById('cardExpiry').value.trim();
+    const cvv = document.getElementById('cardCvv').value.trim();
+
+    if (!holder || rawNum.length < 12 || !expiry || cvv.length < 3) {
+      alert('ATM / Debit Card ki tamam details sahi darj karein.');
+      return;
+    }
+
+    const last4 = rawNum.slice(-4);
+    orders.push({
+      id: Date.now(),
+      buyerName: activeBuyer.name || activeBuyer.email,
+      buyerEmail: activeBuyer.email,
+      item: cart.map(i => i.title).join(', '),
+      amount: total + ' USDT',
+      paymentMethod: 'ATM / Debit Card',
+      coin: 'Card (**** ' + last4 + ')',
+      txHash: 'Card Auth - ' + holder,
+      date: new Date().toLocaleString()
+    });
+
+    localStorage.setItem('saal_orders', JSON.stringify(orders));
+    saveCart([]);
+    alert('ATM / Debit Card Order Complete! Card **** ' + last4 + ' se order record ho gaya.');
+    renderCart();
+  }
 }
 
 function renderCart() {
@@ -124,7 +181,7 @@ function renderCart() {
   if (!cart.length) {
     box.innerHTML =
       '<div class="empty-box">' +
-        '<p>Aapka crypto cart abhi khaali hai.</p>' +
+        '<p>Aapka cart abhi khaali hai.</p>' +
         '<a href="index.html#products">Browse Products</a>' +
       '</div>';
     return;
@@ -154,21 +211,49 @@ function renderCart() {
   const checkoutHtml =
     '<div class="checkout-box">' +
       '<div class="summary-row"><span>Total Payable</span><span>' + total + ' USDT</span></div>' +
-      '<label for="coinSelect">Select Crypto Network:</label>' +
-      '<select id="coinSelect" onchange="updateWalletPreview()">' +
-        '<option value="USDT (TRC20)">USDT (TRC20 Network)</option>' +
-        '<option value="BTC">Bitcoin (BTC)</option>' +
-        '<option value="ETH">Ethereum (ETH - ERC20)</option>' +
-      '</select>' +
-      '<div class="wallet-box">' +
-        '<strong>Send Payment To Wallet:</strong><br>' +
-        '<span id="walletAddr">' + wallets['USDT (TRC20)'] + '</span>' +
+
+      '<label>Choose Payment Method:</label>' +
+      '<div class="method-tabs">' +
+        '<button type="button" id="cryptoTab" class="method-btn active" onclick="switchPaymentMethod(\'crypto\')">Crypto (USDT / BTC / ETH)</button>' +
+        '<button type="button" id="cardTab" class="method-btn" onclick="switchPaymentMethod(\'card\')">ATM / Debit Card</button>' +
       '</div>' +
-      '<label for="txInput">Transaction ID / Hash (Optional):</label>' +
-      '<input id="txInput" type="text" placeholder="Enter crypto tx hash...">' +
+
+      '<div id="cryptoSection">' +
+        '<label for="coinSelect">Select Crypto Network:</label>' +
+        '<select id="coinSelect" onchange="updateWalletPreview()">' +
+          '<option value="USDT (TRC20)">USDT (TRC20 Network)</option>' +
+          '<option value="BTC">Bitcoin (BTC)</option>' +
+          '<option value="ETH">Ethereum (ETH - ERC20)</option>' +
+        '</select>' +
+        '<div class="wallet-box">' +
+          '<strong>Send Payment To Wallet:</strong><br>' +
+          '<span id="walletAddr">' + wallets['USDT (TRC20)'] + '</span>' +
+        '</div>' +
+        '<label for="txInput">Transaction ID / Hash (Optional):</label>' +
+        '<input id="txInput" type="text" placeholder="Enter crypto tx hash...">' +
+      '</div>' +
+
+      '<div id="cardSection" style="display:none">' +
+        '<div class="note-box">ATM / Debit Card (Visa / Mastercard / PayPak) ke zariye payment karein.</div>' +
+        '<label for="cardHolder">Card Holder Name:</label>' +
+        '<input id="cardHolder" type="text" placeholder="Name on ATM / Debit Card">' +
+        '<label for="cardNumber">Card Number:</label>' +
+        '<input id="cardNumber" type="text" maxlength="19" placeholder="XXXX XXXX XXXX XXXX">' +
+        '<div class="card-row">' +
+          '<div>' +
+            '<label for="cardExpiry">Expiry (MM/YY):</label>' +
+            '<input id="cardExpiry" type="text" maxlength="5" placeholder="08/28">' +
+          '</div>' +
+          '<div>' +
+            '<label for="cardCvv">CVV / CVC:</label>' +
+            '<input id="cardCvv" type="password" maxlength="4" placeholder="123">' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
       '<div class="btn-row">' +
         '<button class="clear-btn" onclick="clearCart()">Clear Cart</button>' +
-        '<button class="pay-btn" onclick="checkoutCart()">Confirm Crypto Order</button>' +
+        '<button class="pay-btn" onclick="checkoutCart()">Confirm & Pay Order</button>' +
       '</div>' +
     '</div>';
 
