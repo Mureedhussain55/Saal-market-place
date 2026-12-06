@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAAL | Account, Buyer & Seller Shop</title>
+<title>SAAL | Profile, Shop & Delivery Contact</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f5f7f6;color:#17251f}
@@ -26,8 +26,6 @@ h1{font-size:25px;color:#073d2b;display:inline-block}
 .btn-danger{background:#fbe9e7;color:#b71c1c}
 .card{background:white;border:1px solid #e7ece8;border-radius:14px;padding:22px;margin-bottom:20px}
 .section-title{font-size:18px;color:#073d2b;margin-bottom:12px}
-.mode-box{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
-.mode-box .btn{flex:1;min-width:190px;text-align:center;padding:13px}
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
 .stat-box{background:white;border:1px solid #e7ece8;border-radius:12px;padding:18px}
 .stat-label{font-size:12px;color:#5c6b62;margin-bottom:6px;font-weight:bold}
@@ -53,8 +51,11 @@ th{background:#f5f7f6;color:#073d2b}
   <div class="logo">SAAL<span>.</span></div>
   <nav>
     <a href="index.html">Home</a>
+    <a href="index.html#categories">Categories</a>
+    <a href="index.html#products">Products</a>
+    <a href="profile.html">Profile</a>
+    <a href="login.html">Login / Seller</a>
     <a href="cart.html">Cart</a>
-    <a href="profile.html">Account / Shop</a>
   </nav>
 </header>
 
@@ -62,6 +63,7 @@ th{background:#f5f7f6;color:#073d2b}
 
 <script>
 let authMode = 'signup';
+let tempUserPic = '';
 let tempShopLogo = '';
 let tempProdPic = '';
 
@@ -91,6 +93,25 @@ function switchAuthMode(mode) {
   renderApp();
 }
 
+function previewAuthPic(e) {
+  const file = e.target.files[0];
+  const img = document.getElementById('authPicPreview');
+  if (!file) {
+    tempUserPic = '';
+    if (img) img.style.display = 'none';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    tempUserPic = ev.target.result;
+    if (img) {
+      img.src = tempUserPic;
+      img.style.display = 'block';
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
 function handleAccountSubmit(e) {
   e.preventDefault();
   const email = document.getElementById('authEmail').value.trim().toLowerCase();
@@ -107,15 +128,18 @@ function handleAccountSubmit(e) {
       name,
       email,
       password,
+      profilePic: tempUserPic,
       activeRole: 'buyer',
       shopCreated: false,
       shopName: '',
       shopCategory: '',
+      contactNumber: '',
       shopLogo: ''
     };
     users.push(newUser);
     localStorage.setItem('saal_users', JSON.stringify(users));
     localStorage.setItem('saal_active_user', JSON.stringify(newUser));
+    tempUserPic = '';
     renderApp();
   } else {
     const match = users.find(u => u.email === email && u.password === password);
@@ -126,6 +150,18 @@ function handleAccountSubmit(e) {
     localStorage.setItem('saal_active_user', JSON.stringify(match));
     renderApp();
   }
+}
+
+function updateUserProfilePic(e) {
+  const file = e.target.files[0];
+  const user = getActiveUser();
+  if (!file || !user) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    saveActiveUser(Object.assign({}, user, { profilePic: ev.target.result }));
+    renderApp();
+  };
+  reader.readAsDataURL(file);
 }
 
 function chooseBuyerMode() {
@@ -168,10 +204,11 @@ function submitShopForm(e) {
 
   const shopName = document.getElementById('shopNameInput').value.trim();
   const shopCategory = document.getElementById('shopCatInput').value.trim();
+  const contactNumber = document.getElementById('shopContactInput').value.trim();
   const finalLogo = tempShopLogo || user.shopLogo || '';
 
-  if (!shopName) {
-    alert('Shop ka naam darj karein.');
+  if (!shopName || !contactNumber) {
+    alert('Shop ka naam aur delivery contact number darj karein.');
     return;
   }
 
@@ -180,11 +217,12 @@ function submitShopForm(e) {
     shopCreated: true,
     shopName,
     shopCategory: shopCategory || 'General',
+    contactNumber,
     shopLogo: finalLogo
   });
   saveActiveUser(updated);
   tempShopLogo = '';
-  alert('Aapki shop save ho gayi!');
+  alert('Shop aur contact number save ho gaya!');
   renderApp();
 }
 
@@ -236,7 +274,8 @@ function addShopProduct(e) {
     price,
     image: tempProdPic,
     sellerEmail: user.email,
-    sellerShop: user.shopName || user.name
+    sellerShop: user.shopName || user.name,
+    sellerContact: user.contactNumber || ''
   });
   localStorage.setItem('saal_marketplace_products', JSON.stringify(products));
   tempProdPic = '';
@@ -298,11 +337,14 @@ function renderApp() {
           '<button type="button" class="tab-btn ' + (authMode === 'login' ? 'active' : '') + '" onclick="switchAuthMode(\'login\')">Login</button>' +
         '</div>' +
         '<h1 style="margin-bottom:6px">' + (authMode === 'signup' ? 'Create Account' : 'Login') + '</h1>' +
-        '<p class="empty">Pehle apna account banayein; uske baad aap Buy ya Sell (Shop) chun sakte hain.</p>' +
+        '<p class="empty">Account banayein aur apni pic lagayein; phir Buy ya Sell (Shop) chun sakein.</p>' +
         '<form onsubmit="handleAccountSubmit(event)">' +
           (authMode === 'signup'
             ? '<label class="field-lbl" for="authName">Your Name</label>' +
-              '<input id="authName" type="text" required placeholder="e.g. Ali Raza">'
+              '<input id="authName" type="text" required placeholder="e.g. Ali Raza">' +
+              '<label class="field-lbl" for="authPic">Your Profile Picture (Optional)</label>' +
+              '<input id="authPic" type="file" accept="image/*" onchange="previewAuthPic(event)">' +
+              '<img id="authPicPreview" alt="Profile Preview" class="preview-thumb">'
             : '') +
           '<label class="field-lbl" for="authEmail">Email or Username</label>' +
           '<input id="authEmail" type="text" required placeholder="you@example.com">' +
@@ -336,8 +378,9 @@ function renderApp() {
   const myProducts = products.filter(p => p.sellerEmail === user.email);
 
   const isSellerView = user.activeRole === 'seller';
-  const logoHtml = user.shopLogo
-    ? '<img src="' + user.shopLogo + '" alt="Shop Logo" class="avatar-img">'
+  const displayPic = isSellerView && user.shopLogo ? user.shopLogo : (user.profilePic || user.shopLogo || '');
+  const avatarHtml = displayPic
+    ? '<img src="' + displayPic + '" alt="Profile Pic" class="avatar-img">'
     : '';
 
   let bodyContent = '';
@@ -360,9 +403,9 @@ function renderApp() {
         '<div class="stat-box"><div class="stat-label">TOTAL PESE BUY / SEND KIYE</div><div class="stat-val green">' + totalBought.toFixed(2) + ' USDT</div></div>' +
       '</div>' +
       '<div class="card">' +
-        '<h2 class="section-title">Buy Products</h2>' +
-        '<p class="empty">Products dekh kar buy karne ke liye marketplace ya cart par jayein.</p>' +
-        '<div class="row-box" style="margin-top:10px">' +
+        '<h2 class="section-title">Update Profile Picture</h2>' +
+        '<input type="file" accept="image/*" onchange="updateUserProfilePic(event)">' +
+        '<div class="row-box" style="margin-top:14px">' +
           '<a class="btn" href="index.html#products">Browse Products to Buy</a>' +
           '<a class="btn btn-secondary" href="cart.html">Open Cart</a>' +
         '</div>' +
@@ -377,10 +420,12 @@ function renderApp() {
     bodyContent =
       '<div class="card">' +
         '<h2 class="section-title">Seller Shop Form</h2>' +
-        '<p class="empty">Apni shop start karne ke liye shop ka naam aur logo bharein.</p>' +
+        '<p class="empty">Shop start karne ke liye shop ka naam, delivery contact number, aur logo bharein.</p>' +
         '<form onsubmit="submitShopForm(event)">' +
           '<label class="field-lbl" for="shopNameInput">Shop Name</label>' +
           '<input id="shopNameInput" type="text" required value="' + (user.shopName || '') + '" placeholder="e.g. SAAL Store">' +
+          '<label class="field-lbl" for="shopContactInput">Delivery Contact Number (Phone / WhatsApp)</label>' +
+          '<input id="shopContactInput" type="tel" required value="' + (user.contactNumber || '') + '" placeholder="e.g. +92 300 1234567">' +
           '<label class="field-lbl" for="shopCatInput">Shop Category</label>' +
           '<input id="shopCatInput" type="text" value="' + (user.shopCategory || '') + '" placeholder="e.g. Clothes, Electronics, Food">' +
           '<label class="field-lbl" for="shopFormLogoInput">Shop Logo</label>' +
@@ -413,12 +458,13 @@ function renderApp() {
       '</div>' +
 
       '<div class="card">' +
-        '<h2 class="section-title">Shop Details</h2>' +
+        '<h2 class="section-title">Shop & Delivery Contact Details</h2>' +
         '<p><strong>Shop Name:</strong> ' + user.shopName + '</p>' +
+        '<p style="margin-top:6px"><strong>Delivery Contact Number:</strong> ' + (user.contactNumber || 'Not added') + '</p>' +
         '<p style="margin-top:6px"><strong>Category:</strong> ' + (user.shopCategory || 'General') + '</p>' +
         '<p style="margin-top:6px"><strong>Shop Products:</strong> ' + myProducts.length + '</p>' +
         '<div style="margin-top:12px">' +
-          '<button type="button" class="btn btn-secondary" onclick="editShopFormAgain()">Edit Shop Name / Logo</button>' +
+          '<button type="button" class="btn btn-secondary" onclick="editShopFormAgain()">Edit Shop Name / Number / Logo</button>' +
         '</div>' +
       '</div>' +
 
@@ -460,7 +506,7 @@ function renderApp() {
   box.innerHTML =
     '<div class="top-bar">' +
       '<div class="profile-head">' +
-        logoHtml +
+        avatarHtml +
         '<div>' +
           '<h1>' + (isSellerView && user.shopName ? user.shopName : user.name) + ' <span class="badge">' + (isSellerView ? 'SELLER' : 'BUYER') + '</span></h1>' +
           '<div style="font-size:13px;color:#5c6b62;margin-top:3px">' + user.name + ' • ' + user.email + '</div>' +
