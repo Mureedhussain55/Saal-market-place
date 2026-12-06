@@ -1,189 +1,1989 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAAL | Global Marketplace</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f5f7f6;color:#17251f}
-header{background:#073d2b;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.logo{font-size:29px;font-weight:900;letter-spacing:2px}
-.logo span{color:#8be0a5}
-nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-nav a{color:white;text-decoration:none;font-size:14px;font-weight:bold}
-nav a:hover{color:#8be0a5}
-.hero{background:linear-gradient(135deg,#073d2b,#0c6b47);color:white;padding:44px 5%;text-align:center}
-.hero h1{font-size:32px;margin-bottom:10px}
-.hero p{font-size:15px;opacity:.92;margin-bottom:20px}
-.search-box{max-width:520px;margin:0 auto;display:flex;background:white;border-radius:8px;overflow:hidden}
-.search-box input{flex:1;padding:12px 14px;border:0;font-size:14px;outline:none}
-.search-box button{background:#e9a825;color:#17251f;border:0;padding:0 20px;font-weight:bold;cursor:pointer;font-size:14px}
-.section{max-width:1050px;margin:28px auto;padding:0 5%}
-.section h2{font-size:24px;color:#073d2b;margin-bottom:16px}
-.cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
-.cat-card{background:white;border:1px solid #e7ece8;border-radius:12px;padding:18px;text-align:center;cursor:pointer;font-weight:bold}
-.cat-card:hover{border-color:#087c50}
-.prod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px}
-.prod-card{background:white;border:1px solid #e7ece8;border-radius:12px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
-.prod-img{width:100%;height:145px;object-fit:cover;border-radius:8px;margin-bottom:8px;background:#f5f7f6}
-.prod-cat{font-size:12px;color:#5c6b62;margin-bottom:4px}
-.prod-title{font-size:17px;font-weight:bold;margin-bottom:6px}
-.prod-seller{font-size:12px;color:#3d4f45;margin-bottom:6px}
-.prod-price{font-size:16px;font-weight:bold;color:#087c50}
-.buy-btn{width:100%;background:#087c50;color:white;border:0;padding:11px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px}
-.buy-btn:hover{background:#065c3c}
-footer{background:#073d2b;color:white;text-align:center;padding:20px 5%;margin-top:36px;font-size:13px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAAL — Global Marketplace, Multi-Currency Wallet & Escrow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .glass-nav {
+      backdrop-filter: blur(14px);
+      background-color: rgba(255, 255, 255, 0.9);
+    }
+    .drawer-transition {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
+  <!-- Toast / Status Notifications -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
-<header>
-  <div class="logo">SAAL<span>.</span></div>
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="#categories">Categories</a>
-    <a href="#products">Products</a>
-    <a href="profile.html">Profile</a>
-    <a href="login.html">Login / Seller</a>
-    <a href="cart.html">Cart (<span id="cartCount">0</span>)</a>
-  </nav>
-</header>
+  <!-- Top Navigation Header -->
+  <header class="glass-nav sticky top-0 z-30 border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2 sm:gap-3">
+        <!-- Brand Logo -->
+        <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white font-extrabold flex items-center justify-center shadow-sm group-hover:bg-brand-700 transition">
+            S
+          </div>
+          <div>
+            <span class="text-xl font-extrabold tracking-tight text-slate-900">SAAL</span>
+            <span class="hidden sm:inline-block ml-1.5 text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">
+              Global & Escrow
+            </span>
+          </div>
+        </button>
 
-<section class="hero">
-  <h1>Welcome to SAAL Marketplace</h1>
-  <p>Buy and Sell Anything. Shop Globally with Digital Currency.</p>
-  <form class="search-box" onsubmit="searchProducts(event)">
-    <input id="searchInput" type="text" placeholder="Search clothes, fruits, electronics...">
-    <button type="submit">Search</button>
-  </form>
-</section>
+        <!-- Primary Nav (Desktop) -->
+        <nav class="hidden lg:flex items-center gap-5 text-sm font-semibold text-slate-600">
+          <button type="button" data-view="marketplace" class="main-nav-btn text-brand-600 hover:text-brand-700 transition">
+            Marketplace
+          </button>
+          <button type="button" data-view="wallet" class="main-nav-btn hover:text-slate-900 transition">
+            Wallet & Crypto
+          </button>
+          <button type="button" data-view="seller" class="main-nav-btn hover:text-slate-900 transition flex items-center gap-1.5">
+            <span>Seller Shop</span>
+            <span id="navSellerOrderBadge" class="text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">0</span>
+          </button>
+          <button type="button" data-view="account" class="main-nav-btn hover:text-slate-900 transition flex items-center gap-1.5">
+            <span>Account & KYC</span>
+            <span id="navKycDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          </button>
+        </nav>
 
-<section class="section" id="categories">
-  <h2>Shop by Category</h2>
-  <div class="cat-grid">
-    <div class="cat-card" onclick="filterCategory('All')">All Products</div>
-    <div class="cat-card" onclick="filterCategory('Clothes')">Clothes</div>
-    <div class="cat-card" onclick="filterCategory('Fruits')">Fruits</div>
-    <div class="cat-card" onclick="filterCategory('Vegetables')">Vegetables</div>
-    <div class="cat-card" onclick="filterCategory('Electronics')">Electronics</div>
+        <!-- Global Currency Selector + Support + Cart -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <label for="globalCurrencySelect" class="sr-only">Display Currency</label>
+          <select
+            id="globalCurrencySelect"
+            class="px-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:border-brand-500 outline-none"
+          >
+            <option value="USD">USD ($)</option>
+            <option value="PKR">PKR (₨)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="CNY">CNY (¥)</option>
+            <option value="IRR">IRR (﷼)</option>
+            <option value="RUB">RUB (₽)</option>
+            <option value="AED">AED (د.إ)</option>
+            <option value="SAR">SAR (﷼)</option>
+          </select>
+
+          <button
+            id="openSupportBtn"
+            type="button"
+            class="hidden sm:inline-flex px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition"
+          >
+            24/7 Support
+          </button>
+
+          <button
+            id="headerAccountBtn"
+            type="button"
+            class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition"
+          >
+            <img
+              id="headerAvatarImg"
+              src="https://placehold.co/64x64/eef2ff/312e81?text=SA"
+              alt="Avatar"
+              onerror="this.onerror=null;this.src='https://placehold.co/64x64/eef2ff/312e81?text=SA';"
+              class="w-5 h-5 rounded-full object-cover"
+            />
+            <span id="headerAccountLabel" class="max-w-[90px] truncate">Account</span>
+          </button>
+
+          <button
+            id="openCartDrawerBtn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow-sm"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <span class="hidden sm:inline">Cart</span>
+            <span id="cartBadgeCount" class="px-1.5 py-0.5 text-xs rounded-full bg-white/20 text-white font-extrabold">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile / Tablet Tab Bar -->
+      <div class="flex lg:hidden items-center justify-between gap-1.5 py-2 border-t border-slate-100 text-xs font-semibold overflow-x-auto">
+        <button type="button" data-view="marketplace" class="main-nav-btn shrink-0 px-3 py-1.5 rounded-lg bg-brand-50 text-brand-700">
+          Marketplace
+        </button>
+        <button type="button" data-view="wallet" class="main-nav-btn shrink-0 px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">
+          Wallet & Crypto
+        </button>
+        <button type="button" data-view="seller" class="main-nav-btn shrink-0 px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">
+          Seller Shop
+        </button>
+        <button type="button" data-view="account" class="main-nav-btn shrink-0 px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">
+          Account / KYC
+        </button>
+        <button type="button" id="mobileSupportBtn" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-900 text-white">
+          Support
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- KYC / Escrow Status Strip -->
+    <div id="kycAlertBanner" class="rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm text-amber-950">
+        <span class="font-bold">NIC KYC Status:</span>
+        <span id="kycBannerText">Pending verification — Complete NIC ID & human check to unlock full wallet withdrawals & seller payouts.</span>
+      </div>
+      <button
+        id="goToKycBtn"
+        type="button"
+        class="self-start sm:self-auto shrink-0 px-3.5 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition"
+      >
+        Verify NIC Now
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: MARKETPLACE & ESCROW ORDERS                                 -->
+    <!-- =================================================================== -->
+    <section id="marketplaceView" class="space-y-6">
+      <!-- Hero Card -->
+      <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-brand-900 to-indigo-950 text-white p-6 sm:p-9 shadow-sm">
+        <div class="max-w-3xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-indigo-100">
+            <span>Global Currencies • Crypto Wallet • 6-Digit Delivery Escrow</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            Trade safely across borders on <span class="text-indigo-300">SAAL</span>.
+          </h1>
+          <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+            Pay in PKR, USD, EUR, GBP, CNY, IRR, RUB, AED, SAR, or Crypto (BTC, ETH, USDT). Funds stay protected in escrow until delivery is confirmed with your 6-digit code.
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button type="button" id="heroOpenShopBtn" class="px-4 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-indigo-50 text-xs sm:text-sm font-bold transition">
+              Create / Manage Shop
+            </button>
+            <button type="button" id="heroOpenWalletBtn" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs sm:text-sm font-bold transition">
+              Open Multi-Currency Wallet
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Search Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-4">
+        <div class="flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+          <div class="relative flex-1">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <input
+              id="catalogSearchInput"
+              type="text"
+              placeholder="Search products, shops, or categories (talash karein)..."
+              class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm"
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="catalogSortSelect" class="text-xs font-semibold text-slate-500 shrink-0">Sort:</label>
+            <select
+              id="catalogSortSelect"
+              class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 outline-none focus:border-brand-500"
+            >
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="categoryPillsContainer" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="marketplaceGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+      <!-- Buyer Escrow Orders Section -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Your Orders & 6-Digit Escrow Delivery Codes</h2>
+            <p class="text-xs text-slate-500">
+              Delivery milne par apna 6-digit code seller ko dein taake escrow funds release hon.
+            </p>
+          </div>
+          <button type="button" id="openSupportFromOrdersBtn" class="self-start sm:self-auto px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700">
+            Raise Dispute / Support
+          </button>
+        </div>
+        <div id="buyerOrdersList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: MULTI-CURRENCY & CRYPTO WALLET                              -->
+    <!-- =================================================================== -->
+    <section id="walletView" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-600">SAAL Multi-Currency & Crypto Wallet</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">Fiat & Crypto Balances</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            PKR, USD, EUR, GBP, CNY, IRR, RUB, AED, SAR aur Crypto (BTC, ETH, USDT) mein deposit, convert ya withdraw karein.
+          </p>
+        </div>
+        <div class="rounded-2xl bg-slate-900 text-white px-4 py-3">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Escrow Locked Funds</div>
+          <div id="walletEscrowLockedTotal" class="text-lg font-extrabold text-amber-300 mt-0.5">$0.00</div>
+        </div>
+      </div>
+
+      <!-- Fiat Wallets Grid -->
+      <div id="fiatWalletCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Crypto Wallets Grid -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Crypto Wallet (BTC • ETH • USDT)</h3>
+            <p class="text-xs text-slate-500">Direct crypto balance se items kharidein ya seller payouts receive karein.</p>
+          </div>
+        </div>
+        <div id="cryptoWalletCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Wallet Actions: Deposit / Withdraw / Convert -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Deposit & Withdraw Form -->
+        <form id="walletTxForm" class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+          <h3 class="text-lg font-bold text-slate-900">Deposit / Withdraw Funds</h3>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="txModeDepositBtn" data-tx-mode="deposit" class="tx-mode-btn py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">
+              Deposit (Add Funds)
+            </button>
+            <button type="button" id="txModeWithdrawBtn" data-tx-mode="withdraw" class="tx-mode-btn py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+              Withdraw (Cash Out)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="txAssetSelect" class="block text-xs font-semibold text-slate-700 mb-1">Currency / Crypto</label>
+              <select id="txAssetSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold outline-none focus:border-brand-500"></select>
+            </div>
+            <div>
+              <label for="txAmountInput" class="block text-xs font-semibold text-slate-700 mb-1">Amount</label>
+              <input id="txAmountInput" type="number" step="any" min="0.0001" required placeholder="100" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="txChannelInput" class="block text-xs font-semibold text-slate-700 mb-1">Source / Destination (ATM Card, Bank, or Wallet Address)</label>
+            <input id="txChannelInput" type="text" placeholder="e.g. Visa/ATM •••• 4410 or 0x742d...f44e" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          </div>
+
+          <p id="walletTxError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+          <button type="submit" id="walletTxSubmitBtn" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition">
+            Execute Deposit
+          </button>
+        </form>
+
+        <!-- Instant Exchange Converter -->
+        <form id="walletConvertForm" class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+          <h3 class="text-lg font-bold text-slate-900">Instant Currency & Crypto Swap</h3>
+          <p class="text-xs text-slate-500">Apne wallet balances ke darmiyan live rate par convert karein.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="convertFromSelect" class="block text-xs font-semibold text-slate-700 mb-1">From</label>
+              <select id="convertFromSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold outline-none focus:border-brand-500"></select>
+            </div>
+            <div>
+              <label for="convertToSelect" class="block text-xs font-semibold text-slate-700 mb-1">To</label>
+              <select id="convertToSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold outline-none focus:border-brand-500"></select>
+            </div>
+          </div>
+
+          <div>
+            <label for="convertAmountInput" class="block text-xs font-semibold text-slate-700 mb-1">Amount to Swap</label>
+            <input id="convertAmountInput" type="number" step="any" min="0.0001" required placeholder="50" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs font-semibold text-slate-700">
+            Estimated Output: <span id="convertPreviewText" class="text-brand-700 font-extrabold">—</span>
+          </div>
+
+          <p id="walletConvertError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+            Swap Balance Now
+          </button>
+        </form>
+      </div>
+
+      <!-- Wallet Activity Log -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-3">
+        <h3 class="text-lg font-bold text-slate-900">Wallet Ledger & Escrow Activity</h3>
+        <div id="walletLedgerList" class="space-y-2.5 text-xs sm:text-sm"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: SELLER DASHBOARD & SHOP MANAGER (WITH ESCROW CODE RELEASE)  -->
+    <!-- =================================================================== -->
+    <section id="sellerView" class="hidden space-y-6">
+      <!-- Shop Header & Create/Edit Shop Name -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Seller Studio & Shop Manager</span>
+            <h2 id="sellerShopHeading" class="text-2xl font-extrabold text-slate-900 mt-0.5">SAAL Official Store</h2>
+            <p class="text-sm text-slate-500">Apni shop ka naam set karein, products upload karein, aur 6-digit delivery code se escrow funds release karein.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
+              Payouts: Multi-Currency & Crypto
+            </span>
+          </div>
+        </div>
+
+        <form id="shopProfileForm" class="flex flex-col sm:flex-row gap-3 pt-2 border-t border-slate-100">
+          <div class="flex-1">
+            <label for="shopNameInput" class="sr-only">Shop Name</label>
+            <input
+              id="shopNameInput"
+              type="text"
+              required
+              placeholder="Enter your Shop Name (e.g. Lahore Tech & Craft)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500"
+            />
+          </div>
+          <div>
+            <label for="shopPayoutCurrencySelect" class="sr-only">Preferred Payout Asset</label>
+            <select id="shopPayoutCurrencySelect" class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold outline-none focus:border-brand-500"></select>
+          </div>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition shrink-0">
+            Save Shop Settings
+          </button>
+        </form>
+      </div>
+
+      <!-- Incoming Orders & Escrow Delivery Code Release -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Incoming Orders & Escrow Delivery Code Verification</h3>
+          <p class="text-xs text-slate-500">
+            Jab customer ko order mil jaye, customer se 6-digit code le kar yahan enter karein — code match hone par escrow amount aapke wallet mein release ho jayegi.
+          </p>
+        </div>
+        <div id="sellerOrdersList" class="space-y-3"></div>
+      </div>
+
+      <!-- Upload Product + Manage Inventory -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Upload New Product Form -->
+        <form id="sellerUploadProductForm" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-3.5">
+          <h3 class="text-lg font-bold text-slate-900">Upload New Product</h3>
+
+          <div>
+            <label for="newProdName" class="block text-xs font-semibold text-slate-700 mb-1">Product Name *</label>
+            <input id="newProdName" type="text" required placeholder="e.g. Wireless ANC Earbuds" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="newProdPrice" class="block text-xs font-semibold text-slate-700 mb-1">Price *</label>
+              <input id="newProdPrice" type="number" step="0.01" min="0.1" required placeholder="45.00" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            </div>
+            <div>
+              <label for="newProdCurrency" class="block text-xs font-semibold text-slate-700 mb-1">Listing Currency</label>
+              <select id="newProdCurrency" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold outline-none focus:border-brand-500">
+                <option value="USD">USD</option>
+                <option value="PKR">PKR</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="CNY">CNY</option>
+                <option value="IRR">IRR</option>
+                <option value="RUB">RUB</option>
+                <option value="AED">AED</option>
+                <option value="SAR">SAR</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="newProdCategory" class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+              <select id="newProdCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-brand-500">
+                <option value="Electronics">Electronics</option>
+                <option value="Workspace">Workspace</option>
+                <option value="Apparel">Apparel</option>
+                <option value="Home & Living">Home & Living</option>
+                <option value="Digital Assets">Digital Assets</option>
+              </select>
+            </div>
+            <div>
+              <label for="newProdPresetImg" class="block text-xs font-semibold text-slate-700 mb-1">Preset Visual</label>
+              <select id="newProdPresetImg" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-brand-500">
+                <option value="">Auto Title Banner</option>
+                <option value="https://placehold.co/600x420/eef2ff/312e81?text=Tech+Gear">Tech Preset</option>
+                <option value="https://placehold.co/600x420/ecfdf5/065f46?text=Apparel+Item">Apparel Preset</option>
+                <option value="https://placehold.co/600x420/fefce8/854d0e?text=Home+%26+Decor">Home Preset</option>
+                <option value="https://placehold.co/600x420/f5f3ff/5b21b6?text=Digital+Asset">Digital Preset</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="newProdImageUrl" class="block text-xs font-semibold text-slate-700 mb-1">Custom Image URL (Optional)</label>
+            <input id="newProdImageUrl" type="url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          </div>
+
+          <div>
+            <label for="newProdDesc" class="block text-xs font-semibold text-slate-700 mb-1">Description *</label>
+            <textarea id="newProdDesc" rows="2" required placeholder="Short product details & delivery info..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500"></textarea>
+          </div>
+
+          <p id="sellerUploadError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition">
+            Publish to Marketplace
+          </button>
+        </form>
+
+        <!-- Inventory Management List -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">Product Inventory</h3>
+            <span id="inventoryCountLabel" class="text-xs font-semibold text-slate-500">0 items</span>
+          </div>
+          <div id="sellerInventoryList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: ACCOUNT, LOGIN/SIGN-UP, NIC KYC & PROFILE SWITCHER          -->
+    <!-- =================================================================== -->
+    <section id="accountView" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Profile Card & Account Switcher -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-5">
+          <div class="flex items-center gap-4">
+            <img
+              id="profileAvatarPreview"
+              src="https://placehold.co/120x120/eef2ff/312e81?text=SA"
+              alt="Profile Photo"
+              onerror="this.onerror=null;this.src='https://placehold.co/120x120/eef2ff/312e81?text=SA';"
+              class="w-16 h-16 rounded-2xl object-cover border border-slate-200 shrink-0"
+            />
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="profileDisplayName" class="text-lg font-extrabold text-slate-900 truncate">Zainab Malik</h2>
+                <span id="profileRoleBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700">Buyer</span>
+              </div>
+              <p id="profileDisplayEmail" class="text-xs text-slate-500 truncate">zainab@saal.example</p>
+              <span id="profileKycPill" class="inline-block mt-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                NIC KYC: Pending
+              </span>
+            </div>
+          </div>
+
+          <!-- Account Switcher -->
+          <div class="space-y-2 pt-3 border-t border-slate-100">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Quick Account / Role Switcher</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="switchRoleBuyerBtn" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800 transition">
+                Switch to Buyer Mode
+              </button>
+              <button type="button" id="switchRoleSellerBtn" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800 transition">
+                Switch to Seller Mode
+              </button>
+            </div>
+          </div>
+
+          <!-- Profile & Avatar Form -->
+          <form id="profileDetailsForm" class="space-y-3 pt-3 border-t border-slate-100">
+            <h3 class="text-sm font-bold text-slate-900">Edit Profile & Photo</h3>
+            <div>
+              <label for="profileNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+              <input id="profileNameInput" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            </div>
+            <div>
+              <label for="profileEmailInput" class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+              <input id="profileEmailInput" type="email" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            </div>
+            <div>
+              <label for="profilePhotoUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">Photo URL</label>
+              <input id="profilePhotoUrlInput" type="url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            </div>
+            <div>
+              <label for="profileAvatarFileInput" class="block text-xs font-semibold text-slate-700 mb-1">Or Upload Photo File</label>
+              <input id="profileAvatarFileInput" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
+              Save Profile
+            </button>
+          </form>
+        </div>
+
+        <!-- Login / Sign-Up + NIC KYC Verification Card -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Login / Sign-Up Form -->
+          <form id="authLoginSignupForm" class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">Login / Sign Up</h3>
+                <p class="text-xs text-slate-500">Apne SAAL account mein sign in karein ya naya buyer/seller account banayein.</p>
+              </div>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                <button type="button" id="authModeLoginBtn" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs">Login</button>
+                <button type="button" id="authModeSignupBtn" class="px-3 py-1.5 rounded-lg text-slate-600">Sign Up</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="authFullNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                <input id="authFullNameInput" type="text" required placeholder="e.g. Tariq Mehmood" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+              </div>
+              <div>
+                <label for="authEmailField" class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+                <input id="authEmailField" type="email" required placeholder="tariq@example.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="authRoleSelect" class="block text-xs font-semibold text-slate-700 mb-1">Account Role</label>
+                <select id="authRoleSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold outline-none focus:border-brand-500">
+                  <option value="buyer">Buyer (Kharidar)</option>
+                  <option value="seller">Seller (Farokht Kuninda)</option>
+                </select>
+              </div>
+              <div>
+                <label for="authCountryInput" class="block text-xs font-semibold text-slate-700 mb-1">Country / Region</label>
+                <input id="authCountryInput" type="text" placeholder="e.g. Pakistan / UAE / China" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+              </div>
+            </div>
+
+            <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition">
+              Login to SAAL
+            </button>
+          </form>
+
+          <!-- NIC KYC Verification Step -->
+          <form id="nicKycForm" class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Identity & Anti-Fraud Check</span>
+              <h3 class="text-lg font-extrabold text-slate-900">NIC (National Identity Card) KYC Verification</h3>
+              <p class="text-xs text-slate-500">
+                Fake accounts rokne ke liye apna NIC number aur human verification challenge complete karein.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="nicNumberInput" class="block text-xs font-semibold text-slate-700 mb-1">NIC / National ID Number *</label>
+                <input
+                  id="nicNumberInput"
+                  type="text"
+                  required
+                  placeholder="e.g. 42101-1234567-1 or ID-883920"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-mono outline-none focus:border-brand-500"
+                />
+              </div>
+              <div>
+                <label for="nicFullLegalNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Name on NIC *</label>
+                <input
+                  id="nicFullLegalNameInput"
+                  type="text"
+                  required
+                  placeholder="Exact legal name"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500"
+                />
+              </div>
+            </div>
+
+            <!-- Human Verification Math Challenge -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm font-semibold text-slate-800">
+                Human Verification: <span id="humanChallengeQuestion" class="font-extrabold text-brand-700">4 + 7 = ?</span>
+              </div>
+              <input
+                id="humanChallengeAnswer"
+                type="number"
+                required
+                placeholder="Answer"
+                class="w-full sm:w-28 px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold outline-none focus:border-brand-500"
+              />
+            </div>
+
+            <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer">
+              <input id="kycConfirmCheckbox" type="checkbox" required class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+              <span>Main tasdeeq karta/karti hoon ke yeh mera asli NIC hai aur main real human account se SAAL istemal kar raha/rahi hoon.</span>
+            </label>
+
+            <p id="kycFormError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+              Complete NIC KYC Verification
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-900">SAAL</span>
+        <span>•</span>
+        <span>Multi-Currency & Crypto Marketplace with 6-Digit Delivery Escrow</span>
+      </div>
+      <button type="button" id="footerSupportBtn" class="text-brand-600 hover:text-brand-700 font-semibold">
+        24/7 Dispute & Support Desk
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- SHOPPING CART & CHECKOUT SLIDE-OVER DRAWER                            -->
+  <!-- ===================================================================== -->
+  <div id="cartDrawerBackdrop" class="hidden fixed inset-0 z-40 bg-slate-950/45"></div>
+  <aside
+    id="cartDrawer"
+    aria-label="Shopping Cart and Checkout"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col translate-x-full drawer-transition"
+  >
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <h2 class="text-lg font-extrabold text-slate-900">SAAL Cart</h2>
+        <span id="drawerItemsPill" class="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">0 items</span>
+      </div>
+      <button id="closeCartDrawerBtn" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100">
+        ✕
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <div id="cartItemsContainer" class="space-y-3"></div>
+
+      <div id="cartCheckoutBox" class="hidden border-t border-slate-200 pt-4 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Checkout Payment Method</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="checkoutPayCardBtn" data-checkout-pay="card" class="checkout-pay-btn p-2.5 rounded-xl border-2 border-brand-600 bg-brand-50/60 text-left">
+              <div class="text-xs font-extrabold text-brand-900">ATM / Debit Card</div>
+              <div class="text-[11px] text-brand-700">Escrow Protected</div>
+            </button>
+            <button type="button" id="checkoutPayCryptoBtn" data-checkout-pay="crypto" class="checkout-pay-btn p-2.5 rounded-xl border border-slate-200 bg-white text-left">
+              <div class="text-xs font-extrabold text-slate-900">Crypto / Wallet</div>
+              <div class="text-[11px] text-slate-500">BTC • ETH • USDT • Fiat</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card Fields -->
+        <div id="checkoutCardFields" class="space-y-2.5 rounded-2xl bg-slate-50 p-3.5 border border-slate-200/80">
+          <input id="checkoutCardHolder" type="text" placeholder="Cardholder Name" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm outline-none focus:border-brand-500" />
+          <input id="checkoutCardNumber" type="text" inputmode="numeric" maxlength="19" placeholder="ATM / Debit Card Number" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-mono outline-none focus:border-brand-500" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="checkoutCardExpiry" type="text" maxlength="5" placeholder="MM/YY" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-mono outline-none focus:border-brand-500" />
+            <input id="checkoutCardPin" type="password" maxlength="4" placeholder="PIN / CVV" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-mono outline-none focus:border-brand-500" />
+          </div>
+        </div>
+
+        <!-- Crypto / Wallet Fields -->
+        <div id="checkoutCryptoFields" class="hidden space-y-2.5 rounded-2xl bg-slate-50 p-3.5 border border-slate-200/80">
+          <label for="checkoutCryptoAsset" class="block text-xs font-semibold text-slate-700">Pay from Crypto / Fiat Wallet</label>
+          <select id="checkoutCryptoAsset" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold outline-none focus:border-brand-500">
+            <option value="USDT">USDT (Crypto Wallet)</option>
+            <option value="BTC">BTC (Bitcoin Wallet)</option>
+            <option value="ETH">ETH (Ethereum Wallet)</option>
+            <option value="USD">USD (Fiat Wallet)</option>
+            <option value="PKR">PKR (Fiat Wallet)</option>
+          </select>
+          <p id="checkoutCryptoQuote" class="text-xs font-bold text-emerald-700">Required: —</p>
+        </div>
+
+        <p id="checkoutErrorBox" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+      </div>
+    </div>
+
+    <div id="cartDrawerFooter" class="hidden border-t border-slate-200 p-5 bg-slate-50/70 space-y-3">
+      <div class="flex items-center justify-between text-sm font-extrabold text-slate-900">
+        <span>Total (Locked in Escrow)</span>
+        <span id="cartTotalDisplay">$0.00</span>
+      </div>
+      <button id="placeEscrowOrderBtn" type="button" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition shadow-sm">
+        Pay & Lock in Escrow
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- 24/7 DISPUTE & SUPPORT MODAL                                          -->
+  <!-- ===================================================================== -->
+  <div id="supportModal" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Online 24/7</span>
+          <h2 class="text-lg font-extrabold text-slate-900">SAAL Dispute & Support Desk</h2>
+        </div>
+        <button id="closeSupportModalBtn" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100">✕</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        <form id="supportTicketForm" class="space-y-3">
+          <div>
+            <label for="ticketOrderIdSelect" class="block text-xs font-semibold text-slate-700 mb-1">Related Order (Optional)</label>
+            <select id="ticketOrderIdSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm outline-none focus:border-brand-500">
+              <option value="General Inquiry">General Marketplace / Wallet Inquiry</option>
+            </select>
+          </div>
+          <div>
+            <label for="ticketIssueType" class="block text-xs font-semibold text-slate-700 mb-1">Issue Type</label>
+            <select id="ticketIssueType" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold outline-none focus:border-brand-500">
+              <option value="Delivery / 6-Digit Code Dispute">Delivery / 6-Digit Code Dispute</option>
+              <option value="Escrow Hold / Release Help">Escrow Hold / Release Help</option>
+              <option value="NIC KYC Verification">NIC KYC Verification</option>
+              <option value="Multi-Currency / Crypto Wallet">Multi-Currency / Crypto Wallet</option>
+            </select>
+          </div>
+          <div>
+            <label for="ticketMessageInput" class="block text-xs font-semibold text-slate-700 mb-1">Describe Your Issue</label>
+            <textarea id="ticketMessageInput" rows="3" required placeholder="Apni order ID ya masla likhein (24/7 support team immediately log karegi)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500"></textarea>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition">
+            Submit 24/7 Support Ticket
+          </button>
+        </form>
+
+        <div class="border-t border-slate-100 pt-4 space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Submitted Support Tickets</h3>
+          <div id="supportTicketsList" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </div>
   </div>
-</section>
 
-<section class="section" id="products">
-  <h2>Featured Products</h2>
-  <div class="prod-grid" id="productList"></div>
-</section>
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
 
-<footer>
-  SAAL. Global Crypto & Card Marketplace
-</footer>
+      // Exchange rates relative to 1 USD for instant display & swap estimation
+      const FX_FROM_USD = {
+        USD: 1,
+        PKR: 278.5,
+        EUR: 0.92,
+        GBP: 0.79,
+        CNY: 7.24,
+        IRR: 42000,
+        RUB: 96.0,
+        AED: 3.6725,
+        SAR: 3.75,
+        BTC: 1 / 92000,
+        ETH: 1 / 3400,
+        USDT: 1,
+      };
 
-<script>
-const defaultProducts = [
-  { title: 'Premium T-Shirt', price: 15, category: 'Clothes' },
-  { title: 'Fresh Apples', price: 5, category: 'Fruits' },
-  { title: 'Fresh Vegetables', price: 4, category: 'Vegetables' },
-  { title: 'Wireless Headphones', price: 25, category: 'Electronics' }
-];
+      const FIAT_CURRENCIES = ['PKR', 'USD', 'EUR', 'GBP', 'CNY', 'IRR', 'RUB', 'AED', 'SAR'];
+      const CRYPTO_ASSETS = ['BTC', 'ETH', 'USDT'];
+      const CATEGORIES = ['All', 'Electronics', 'Workspace', 'Apparel', 'Home & Living', 'Digital Assets'];
 
-function getAllProducts() {
-  const uploaded = JSON.parse(localStorage.getItem('saal_marketplace_products') || '[]');
-  return [...uploaded, ...defaultProducts];
-}
+      const CURRENCY_META = {
+        USD: { symbol: '$', label: 'US Dollar', decimals: 2 },
+        PKR: { symbol: '₨', label: 'Pakistani Rupee', decimals: 0 },
+        EUR: { symbol: '€', label: 'Euro', decimals: 2 },
+        GBP: { symbol: '£', label: 'British Pound', decimals: 2 },
+        CNY: { symbol: '¥', label: 'Chinese Yuan', decimals: 2 },
+        IRR: { symbol: '﷼', label: 'Iranian Rial', decimals: 0 },
+        RUB: { symbol: '₽', label: 'Russian Ruble', decimals: 2 },
+        AED: { symbol: 'د.إ', label: 'UAE Dirham', decimals: 2 },
+        SAR: { symbol: '﷼', label: 'Saudi Riyal', decimals: 2 },
+        BTC: { symbol: '₿', label: 'Bitcoin', decimals: 6 },
+        ETH: { symbol: 'Ξ', label: 'Ethereum', decimals: 5 },
+        USDT: { symbol: '₮', label: 'Tether USD', decimals: 2 },
+      };
 
-function getCart() {
-  return JSON.parse(localStorage.getItem('saal_cart') || '[]');
-}
+      const INITIAL_PRODUCTS = [
+        {
+          id: 'p-1',
+          name: 'Pro ANC Wireless Studio Headphones',
+          priceUSD: 145,
+          category: 'Electronics',
+          shopName: 'Kinetix Global Audio',
+          image: 'https://placehold.co/600x420/eef2ff/312e81?text=Studio+ANC+Headphones',
+          description: 'Active noise cancellation, 36h battery life, and cross-border warranty support.',
+          isSellerOwned: true,
+        },
+        {
+          id: 'p-2',
+          name: 'Anodized Aluminum Laptop Stand',
+          priceUSD: 52,
+          category: 'Workspace',
+          shopName: 'SilkRoad Desk Co.',
+          image: 'https://placehold.co/600x420/f1f5f9/0f172a?text=Aluminum+Laptop+Stand',
+          description: 'Ergonomic CNC stand for laptops up to 17 inches with heat dissipation.',
+          isSellerOwned: false,
+        },
+        {
+          id: 'p-3',
+          name: 'Organic Cotton Twill Overshirt',
+          priceUSD: 74,
+          category: 'Apparel',
+          shopName: 'Atelier Loom',
+          image: 'https://placehold.co/600x420/ecfdf5/065f46?text=Cotton+Twill+Overshirt',
+          description: 'Breathable heavyweight cotton overshirt crafted for everyday travel and work.',
+          isSellerOwned: false,
+        },
+        {
+          id: 'p-4',
+          name: 'Warm Ambient Arc Table Lamp',
+          priceUSD: 62,
+          category: 'Home & Living',
+          shopName: 'Lumina Home',
+          image: 'https://placehold.co/600x420/fefce8/854d0e?text=Ambient+Arc+Lamp',
+          description: 'Touch-dimmable warm desk & bedside lamp with low-glare diffuser.',
+          isSellerOwned: true,
+        },
+        {
+          id: 'p-5',
+          name: 'Commerce UI & Icon System Kit',
+          priceUSD: 38,
+          category: 'Digital Assets',
+          shopName: 'GridCraft Lab',
+          image: 'https://placehold.co/600x420/f5f3ff/5b21b6?text=UI+System+Kit',
+          description: 'Instant digital download with components, tokens, and vector icons.',
+          isSellerOwned: false,
+        },
+        {
+          id: 'p-6',
+          name: '7-in-1 USB-C Hub & Card Reader',
+          priceUSD: 66,
+          category: 'Electronics',
+          shopName: 'Kinetix Global Audio',
+          image: 'https://placehold.co/600x420/e0f2fe/075985?text=7-in-1+USB-C+Hub',
+          description: '4K HDMI, 100W PD charging, USB 3.2 ports, and SD/TF card slots.',
+          isSellerOwned: true,
+        },
+      ];
 
-function updateCartCount() {
-  const el = document.getElementById('cartCount');
-  if (el) el.textContent = getCart().length;
-}
+      const state = {
+        activeView: 'marketplace', // 'marketplace' | 'wallet' | 'seller' | 'account'
+        displayCurrency: 'USD',
+        selectedCategory: 'All',
+        searchQuery: '',
+        sortBy: 'featured',
+        authMode: 'login', // 'login' | 'signup'
+        txMode: 'deposit', // 'deposit' | 'withdraw'
+        checkoutPayMethod: 'card', // 'card' | 'crypto'
+        humanChallenge: { a: 4, b: 7 },
 
-function buyNowProduct(title, price, category, sellerEmail, sellerShop, sellerContact) {
-  const cart = getCart();
-  cart.push({
-    title: title,
-    price: Number(price || 0),
-    category: category || 'General',
-    sellerEmail: sellerEmail || '',
-    sellerShop: sellerShop || '',
-    sellerContact: sellerContact || ''
-  });
-  localStorage.setItem('saal_cart', JSON.stringify(cart));
-  updateCartCount();
-  window.location.href = 'cart.html';
-}
+        user: {
+          name: 'Zainab Malik',
+          email: 'zainab@saal.example',
+          role: 'buyer', // 'buyer' | 'seller'
+          country: 'Pakistan',
+          avatar: 'https://placehold.co/120x120/eef2ff/312e81?text=ZM',
+          kycVerified: false,
+          nicNumber: '',
+        },
 
-function renderProducts(items) {
-  const box = document.getElementById('productList');
-  if (!items.length) {
-    box.innerHTML = '<p>Koi product nahi mila.</p>';
-    return;
-  }
+        shop: {
+          name: 'SAAL Official Store',
+          payoutAsset: 'USDT',
+        },
 
-  box.innerHTML = items.map(p => {
-    const safeTitle = String(p.title || 'Product').replace(/'/g, "\\'");
-    const safeCat = String(p.category || 'General').replace(/'/g, "\\'");
-    const safeSellerEmail = String(p.sellerEmail || '').replace(/'/g, "\\'");
-    const safeSellerShop = String(p.sellerShop || '').replace(/'/g, "\\'");
-    const safeSellerContact = String(p.sellerContact || '').replace(/'/g, "\\'");
-    const priceNum = Number(p.price || 0);
+        wallets: {
+          USD: 450.0,
+          PKR: 85000,
+          EUR: 180.0,
+          GBP: 120.0,
+          CNY: 1200.0,
+          IRR: 2500000,
+          RUB: 8500.0,
+          AED: 750.0,
+          SAR: 700.0,
+          BTC: 0.015,
+          ETH: 0.35,
+          USDT: 320.0,
+        },
 
-    const imgHtml = p.image
-      ? '<img src="' + p.image + '" alt="' + p.title + '" class="prod-img">'
-      : '';
+        products: [...INITIAL_PRODUCTS],
+        cart: [], // { productId, qty }
 
-    const sellerInfoHtml = (p.sellerShop || p.sellerContact)
-      ? '<div class="prod-seller">' +
-          (p.sellerShop ? 'Shop: ' + p.sellerShop : '') +
-          (p.sellerShop && p.sellerContact ? ' • ' : '') +
-          (p.sellerContact ? 'Delivery: ' + p.sellerContact : '') +
-        '</div>'
-      : '';
+        // Orders include a 6-digit delivery code for escrow release verification
+        orders: [
+          {
+            id: 'ORD-784210',
+            itemSummary: 'Pro ANC Wireless Studio Headphones (x1)',
+            shopName: 'Kinetix Global Audio',
+            amountUSD: 145,
+            paymentMethod: 'ATM Card •••• 8821',
+            deliveryCode: '492816',
+            status: 'ESCROW_LOCKED', // 'ESCROW_LOCKED' | 'RELEASED'
+            createdAt: 'Today',
+          },
+        ],
 
-    return (
-      '<div class="prod-card">' +
-        '<div>' +
-          imgHtml +
-          '<div class="prod-cat">' + p.category + '</div>' +
-          '<div class="prod-title">' + p.title + '</div>' +
-          sellerInfoHtml +
-          '<div class="prod-price">' + priceNum + ' USDT</div>' +
-        '</div>' +
-        '<button class="buy-btn" onclick="buyNowProduct(\'' + safeTitle + '\', ' + priceNum + ', \'' + safeCat + '\', \'' + safeSellerEmail + '\', \'' + safeSellerShop + '\', \'' + safeSellerContact + '\')">Buy Now</button>' +
-      '</div>'
-    );
-  }).join('');
-}
+        ledger: [
+          {
+            id: 'LED-1',
+            title: 'Initial Wallet Balance Loaded',
+            detail: '+$450.00 USD • +₨85,000 PKR • +320.00 USDT',
+            time: 'Just now',
+          },
+        ],
 
-function filterCategory(cat) {
-  const all = getAllProducts();
-  if (cat === 'All') {
-    renderProducts(all);
-  } else {
-    renderProducts(all.filter(p => String(p.category || '').toLowerCase() === cat.toLowerCase()));
-  }
-}
+        tickets: [],
+      };
 
-function searchProducts(e) {
-  e.preventDefault();
-  const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  const all = getAllProducts();
-  if (!q) {
-    renderProducts(all);
-    return;
-  }
-  renderProducts(all.filter(p =>
-    String(p.title || '').toLowerCase().includes(q) ||
-    String(p.category || '').toLowerCase().includes(q)
-  ));
-}
+      const $ = (id) => document.getElementById(id);
 
-updateCartCount();
-renderProducts(getAllProducts());
-</script>
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str == null ? '' : String(str);
+        return div.innerHTML;
+      }
 
+      function showToast(msg, tone = 'success') {
+        const el = document.createElement('div');
+        const cls =
+          tone === 'error'
+            ? 'bg-rose-600 text-white'
+            : tone === 'info'
+            ? 'bg-slate-900 text-white'
+            : 'bg-emerald-700 text-white';
+        el.className = `pointer-events-auto rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold shadow-lg flex items-center justify-between gap-3 ${cls}`;
+        el.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button" class="font-bold opacity-80 hover:opacity-100">✕</button>`;
+        const remove = () => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        };
+        el.querySelector('button').addEventListener('click', remove);
+        $('toastContainer').appendChild(el);
+        setTimeout(remove, 3500);
+      }
+
+      function convertAmount(amount, fromAsset, toAsset) {
+        const fromRate = FX_FROM_USD[fromAsset] || 1;
+        const toRate = FX_FROM_USD[toAsset] || 1;
+        const usdValue = Number(amount) / fromRate;
+        return usdValue * toRate;
+      }
+
+      function formatAssetAmount(amount, asset = state.displayCurrency) {
+        const meta = CURRENCY_META[asset] || { symbol: '', decimals: 2 };
+        const num = Number(amount) || 0;
+        const formatted = num.toLocaleString('en-US', {
+          minimumFractionDigits: meta.decimals,
+          maximumFractionDigits: meta.decimals,
+        });
+        return `${meta.symbol}${formatted} ${asset}`;
+      }
+
+      function formatFromUSD(usdAmount, asset = state.displayCurrency) {
+        const converted = convertAmount(usdAmount, 'USD', asset);
+        return formatAssetAmount(converted, asset);
+      }
+
+      function generateSixDigitCode() {
+        return String(Math.floor(100000 + Math.random() * 900000));
+      }
+
+      function addLedgerEntry(title, detail) {
+        state.ledger.unshift({
+          id: 'LED-' + Date.now() + '-' + Math.floor(Math.random() * 99),
+          title,
+          detail,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // VIEW & DRAWER / MODAL NAVIGATION
+      // ---------------------------------------------------------------------
+      function switchView(viewName) {
+        state.activeView = viewName;
+        $('marketplaceView').classList.toggle('hidden', viewName !== 'marketplace');
+        $('walletView').classList.toggle('hidden', viewName !== 'wallet');
+        $('sellerView').classList.toggle('hidden', viewName !== 'seller');
+        $('accountView').classList.toggle('hidden', viewName !== 'account');
+
+        document.querySelectorAll('.main-nav-btn').forEach((btn) => {
+          const isTarget = btn.getAttribute('data-view') === viewName;
+          btn.classList.toggle('text-brand-600', isTarget);
+          btn.classList.toggle('bg-brand-50', isTarget);
+          btn.classList.toggle('text-brand-700', isTarget);
+        });
+
+        if (viewName === 'wallet') renderWalletView();
+        if (viewName === 'seller') renderSellerView();
+        if (viewName === 'account') renderAccountView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openCartDrawer() {
+        $('cartDrawerBackdrop').classList.remove('hidden');
+        requestAnimationFrame(() => $('cartDrawer').classList.remove('translate-x-full'));
+        renderCartDrawer();
+      }
+
+      function closeCartDrawer() {
+        $('cartDrawer').classList.add('translate-x-full');
+        setTimeout(() => $('cartDrawerBackdrop').classList.add('hidden'), 260);
+      }
+
+      function openSupportModal(presetOrderId = '') {
+        const select = $('ticketOrderIdSelect');
+        select.innerHTML = '<option value="General Inquiry">General Marketplace / Wallet Inquiry</option>';
+        state.orders.forEach((o) => {
+          const opt = document.createElement('option');
+          opt.value = o.id;
+          opt.textContent = `${o.id} — ${o.itemSummary}`;
+          select.appendChild(opt);
+        });
+        if (presetOrderId) select.value = presetOrderId;
+        renderSupportTickets();
+        $('supportModal').classList.remove('hidden');
+      }
+
+      function closeSupportModal() {
+        $('supportModal').classList.add('hidden');
+      }
+
+      // ---------------------------------------------------------------------
+      // HEADER, KYC BANNER & ACCOUNT RENDERING
+      // ---------------------------------------------------------------------
+      function renderHeaderAndKyc() {
+        $('globalCurrencySelect').value = state.displayCurrency;
+        $('headerAvatarImg').src = state.user.avatar;
+        $('headerAccountLabel').textContent = `${state.user.name} (${state.user.role === 'seller' ? 'Seller' : 'Buyer'})`;
+
+        const lockedCount = state.orders.filter((o) => o.status === 'ESCROW_LOCKED').length;
+        $('navSellerOrderBadge').textContent = String(lockedCount);
+
+        const kycOk = Boolean(state.user.kycVerified);
+        $('navKycDot').className = kycOk ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-400';
+
+        if (kycOk) {
+          $('kycAlertBanner').className = 'rounded-2xl border border-emerald-200 bg-emerald-50/90 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+          $('kycBannerText').textContent = `Verified NIC (${state.user.nicNumber}) • Human check passed • Wallet withdrawals & escrow payouts unlocked.`;
+          $('goToKycBtn').textContent = 'Manage Account';
+          $('goToKycBtn').className = 'self-start sm:self-auto shrink-0 px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition';
+        } else {
+          $('kycAlertBanner').className = 'rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+          $('kycBannerText').textContent = 'Pending NIC KYC — Complete NIC ID & human check to unlock withdrawals & seller escrow payouts.';
+          $('goToKycBtn').textContent = 'Verify NIC Now';
+          $('goToKycBtn').className = 'self-start sm:self-auto shrink-0 px-3.5 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition';
+        }
+      }
+
+      function renderAccountView() {
+        $('profileAvatarPreview').src = state.user.avatar;
+        $('profileDisplayName').textContent = state.user.name;
+        $('profileDisplayEmail').textContent = state.user.email;
+        $('profileRoleBadge').textContent = state.user.role === 'seller' ? 'Seller Account' : 'Buyer Account';
+        $('profileRoleBadge').className =
+          state.user.role === 'seller'
+            ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+            : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700';
+
+        $('profileKycPill').textContent = state.user.kycVerified
+          ? `NIC KYC: Verified (${state.user.nicNumber})`
+          : 'NIC KYC: Pending Verification';
+        $('profileKycPill').className = state.user.kycVerified
+          ? 'inline-block mt-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+          : 'inline-block mt-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+
+        $('profileNameInput').value = state.user.name;
+        $('profileEmailInput').value = state.user.email;
+        $('profilePhotoUrlInput').value = state.user.avatar.startsWith('data:') ? '' : state.user.avatar;
+
+        $('authFullNameInput').value = state.user.name;
+        $('authEmailField').value = state.user.email;
+        $('authRoleSelect').value = state.user.role;
+        $('authCountryInput').value = state.user.country || '';
+
+        $('nicNumberInput').value = state.user.nicNumber || '';
+        $('nicFullLegalNameInput').value = state.user.name;
+        $('humanChallengeQuestion').textContent = `${state.humanChallenge.a} + ${state.humanChallenge.b} = ?`;
+      }
+
+      // ---------------------------------------------------------------------
+      // MARKETPLACE & BUYER ORDERS RENDERING
+      // ---------------------------------------------------------------------
+      function renderCategoryPills() {
+        $('categoryPillsContainer').innerHTML = '';
+        CATEGORIES.forEach((cat) => {
+          const active = state.selectedCategory === cat;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = cat;
+          btn.className = active
+            ? 'shrink-0 px-3.5 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold transition'
+            : 'shrink-0 px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition';
+          btn.addEventListener('click', () => {
+            state.selectedCategory = cat;
+            renderCategoryPills();
+            renderMarketplace();
+          });
+          $('categoryPillsContainer').appendChild(btn);
+        });
+      }
+
+      function renderMarketplace() {
+        const q = state.searchQuery.trim().toLowerCase();
+        let list = state.products.filter((p) => {
+          const catOk = state.selectedCategory === 'All' || p.category === state.selectedCategory;
+          if (!catOk) return false;
+          if (!q) return true;
+          return `${p.name} ${p.shopName} ${p.category} ${p.description}`.toLowerCase().includes(q);
+        });
+
+        if (state.sortBy === 'price-asc') list = [...list].sort((a, b) => a.priceUSD - b.priceUSD);
+        if (state.sortBy === 'price-desc') list = [...list].sort((a, b) => b.priceUSD - a.priceUSD);
+
+        $('marketplaceGrid').innerHTML = '';
+        if (list.length === 0) {
+          $('marketplaceGrid').innerHTML =
+            '<div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Koi product nahi mila. Filter ya search change karein.</div>';
+          return;
+        }
+
+        list.forEach((prod) => {
+          const fallback = `https://placehold.co/600x420/eef2ff/312e81?text=${encodeURIComponent(prod.name.slice(0, 24))}`;
+          const card = document.createElement('article');
+          card.className = 'bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between';
+          card.innerHTML = `
+            <div>
+              <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+                <img src="${escapeHtml(prod.image || fallback)}" alt="${escapeHtml(prod.name)}" onerror="this.onerror=null;this.src='${escapeHtml(fallback)}';" class="w-full h-full object-cover" />
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800">${escapeHtml(prod.category)}</span>
+              </div>
+              <div class="p-4 space-y-1.5">
+                <div class="text-xs font-semibold text-slate-500 truncate">Shop: ${escapeHtml(prod.shopName)}</div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 line-clamp-1">${escapeHtml(prod.name)}</h3>
+                <p class="text-xs text-slate-500 line-clamp-2">${escapeHtml(prod.description)}</p>
+              </div>
+            </div>
+            <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(formatFromUSD(prod.priceUSD))}</span>
+              <button type="button" data-add-prod="${escapeHtml(prod.id)}" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
+                Add to Cart
+              </button>
+            </div>
+          `;
+          card.querySelector('[data-add-prod]').addEventListener('click', () => addToCart(prod.id));
+          $('marketplaceGrid').appendChild(card);
+        });
+      }
+
+      function renderBuyerOrders() {
+        const container = $('buyerOrdersList');
+        container.innerHTML = '';
+        if (state.orders.length === 0) {
+          container.innerHTML = '<p class="text-xs text-slate-500">Abhi tak koi order place nahi hua.</p>';
+          return;
+        }
+
+        state.orders.forEach((ord) => {
+          const isLocked = ord.status === 'ESCROW_LOCKED';
+          const row = document.createElement('div');
+          row.className = 'p-4 rounded-2xl border border-slate-200/80 bg-slate-50/60 flex flex-col md:flex-row md:items-center justify-between gap-3';
+          row.innerHTML = `
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(ord.id)}</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full font-bold ${isLocked ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${isLocked ? 'Escrow Locked (Delivery Pending)' : 'Escrow Released to Seller'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-700 font-medium">${escapeHtml(ord.itemSummary)} • Shop: ${escapeHtml(ord.shopName)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(formatFromUSD(ord.amountUSD))} • Paid via ${escapeHtml(ord.paymentMethod)}</p>
+            </div>
+            <div class="flex items-center gap-3 self-start md:self-center">
+              <div class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-center">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">6-Digit Delivery Code</div>
+                <div class="text-base font-extrabold tracking-widest text-brand-700 font-mono">${escapeHtml(ord.deliveryCode)}</div>
+              </div>
+              <button type="button" data-dispute-ord="${escapeHtml(ord.id)}" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700">
+                Support
+              </button>
+            </div>
+          `;
+          row.querySelector('[data-dispute-ord]').addEventListener('click', () => openSupportModal(ord.id));
+          container.appendChild(row);
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // CART & CHECKOUT LOGIC
+      // ---------------------------------------------------------------------
+      function addToCart(productId) {
+        const prod = state.products.find((p) => p.id === productId);
+        if (!prod) return;
+        const found = state.cart.find((c) => c.productId === productId);
+        if (found) found.qty += 1;
+        else state.cart.push({ productId, qty: 1 });
+        updateCartBadge();
+        showToast(`"${prod.name}" cart mein add ho gaya.`);
+      }
+
+      function getCartSubtotalUSD() {
+        return state.cart.reduce((sum, item) => {
+          const prod = state.products.find((p) => p.id === item.productId);
+          return sum + (prod ? prod.priceUSD * item.qty : 0);
+        }, 0);
+      }
+
+      function updateCartBadge() {
+        const totalQty = state.cart.reduce((s, c) => s + c.qty, 0);
+        $('cartBadgeCount').textContent = String(totalQty);
+        $('drawerItemsPill').textContent = `${totalQty} ${totalQty === 1 ? 'item' : 'items'}`;
+      }
+
+      function updateCheckoutCryptoQuote() {
+        const subtotalUSD = getCartSubtotalUSD();
+        const asset = $('checkoutCryptoAsset').value;
+        const needed = convertAmount(subtotalUSD, 'USD', asset);
+        const avail = Number(state.wallets[asset] || 0);
+        $('checkoutCryptoQuote').textContent = `Required: ${formatAssetAmount(needed, asset)} (Wallet: ${formatAssetAmount(avail, asset)})`;
+      }
+
+      function renderCartDrawer() {
+        updateCartBadge();
+        const container = $('cartItemsContainer');
+        container.innerHTML = '';
+
+        if (state.cart.length === 0) {
+          container.innerHTML = '<div class="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500">Cart khali hai. Marketplace se items add karein.</div>';
+          $('cartCheckoutBox').classList.add('hidden');
+          $('cartDrawerFooter').classList.add('hidden');
+          return;
+        }
+
+        state.cart.forEach((entry) => {
+          const prod = state.products.find((p) => p.id === entry.productId);
+          if (!prod) return;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200/80 bg-white';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(prod.name)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(formatFromUSD(prod.priceUSD))} × ${entry.qty}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-dec="${escapeHtml(prod.id)}" class="w-6 h-6 rounded-lg border border-slate-200 text-xs font-bold">-</button>
+              <span class="text-xs font-bold w-4 text-center">${entry.qty}</span>
+              <button type="button" data-inc="${escapeHtml(prod.id)}" class="w-6 h-6 rounded-lg border border-slate-200 text-xs font-bold">+</button>
+            </div>
+          `;
+          row.querySelector('[data-dec]').addEventListener('click', () => {
+            entry.qty -= 1;
+            if (entry.qty <= 0) state.cart = state.cart.filter((c) => c.productId !== prod.id);
+            renderCartDrawer();
+          });
+          row.querySelector('[data-inc]').addEventListener('click', () => {
+            entry.qty += 1;
+            renderCartDrawer();
+          });
+          container.appendChild(row);
+        });
+
+        $('cartCheckoutBox').classList.remove('hidden');
+        $('cartDrawerFooter').classList.remove('hidden');
+        $('cartTotalDisplay').textContent = formatFromUSD(getCartSubtotalUSD());
+        updateCheckoutCryptoQuote();
+      }
+
+      function handlePlaceEscrowOrder() {
+        $('checkoutErrorBox').classList.add('hidden');
+        const subtotalUSD = getCartSubtotalUSD();
+        if (subtotalUSD <= 0 || state.cart.length === 0) return;
+
+        let paymentLabel = '';
+        if (state.checkoutPayMethod === 'card') {
+          const holder = $('checkoutCardHolder').value.trim();
+          const digits = $('checkoutCardNumber').value.replace(/\D/g, '');
+          const expiry = $('checkoutCardExpiry').value.trim();
+          const pin = $('checkoutCardPin').value.trim();
+          if (!holder || digits.length < 12 || !/^\d{2}\/\d{2}$/.test(expiry) || pin.length < 3) {
+            $('checkoutErrorBox').textContent = 'ATM / Debit card details mukammal aur sahi enter karein.';
+            $('checkoutErrorBox').classList.remove('hidden');
+            return;
+          }
+          paymentLabel = `ATM Card •••• ${digits.slice(-4)}`;
+        } else {
+          const asset = $('checkoutCryptoAsset').value;
+          const needed = convertAmount(subtotalUSD, 'USD', asset);
+          const currentBal = Number(state.wallets[asset] || 0);
+          if (currentBal < needed) {
+            $('checkoutErrorBox').textContent = `${asset} wallet balance kam hai (${formatAssetAmount(currentBal, asset)}). Wallet tab mein deposit karein.`;
+            $('checkoutErrorBox').classList.remove('hidden');
+            return;
+          }
+          state.wallets[asset] = Number((currentBal - needed).toFixed(6));
+          paymentLabel = `${asset} Wallet (${formatAssetAmount(needed, asset)})`;
+          addLedgerEntry(`Escrow Payment (${asset})`, `Deducted ${formatAssetAmount(needed, asset)} for escrow order.`);
+        }
+
+        const itemSummary = state.cart
+          .map((c) => {
+            const p = state.products.find((item) => item.id === c.productId);
+            return p ? `${p.name} (x${c.qty})` : '';
+          })
+          .filter(Boolean)
+          .join(', ');
+
+        const firstProd = state.products.find((p) => p.id === state.cart[0].productId);
+        const deliveryCode = generateSixDigitCode();
+        const newOrder = {
+          id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+          itemSummary,
+          shopName: firstProd ? firstProd.shopName : state.shop.name,
+          amountUSD: subtotalUSD,
+          paymentMethod: paymentLabel,
+          deliveryCode,
+          status: 'ESCROW_LOCKED',
+          createdAt: 'Just now',
+        };
+
+        state.orders.unshift(newOrder);
+        state.cart = [];
+        $('checkoutCardPin').value = '';
+        renderCartDrawer();
+        renderBuyerOrders();
+        renderSellerView();
+        renderHeaderAndKyc();
+        closeCartDrawer();
+        showToast(`Order ${newOrder.id} escrow mein lock ho gaya! Delivery Code: ${deliveryCode}`);
+      }
+
+      // ---------------------------------------------------------------------
+      // WALLET VIEW RENDERING, DEPOSIT/WITHDRAW & SWAP
+      // ---------------------------------------------------------------------
+      function populateWalletSelects() {
+        const allAssets = [...FIAT_CURRENCIES, ...CRYPTO_ASSETS];
+        const buildOptions = (el) => {
+          el.innerHTML = '';
+          allAssets.forEach((a) => {
+            const opt = document.createElement('option');
+            opt.value = a;
+            opt.textContent = `${a} — ${CURRENCY_META[a].label}`;
+            el.appendChild(opt);
+          });
+        };
+        buildOptions($('txAssetSelect'));
+        buildOptions($('convertFromSelect'));
+        buildOptions($('convertToSelect'));
+        $('convertFromSelect').value = 'USD';
+        $('convertToSelect').value = 'PKR';
+
+        $('shopPayoutCurrencySelect').innerHTML = '';
+        ['USDT', 'BTC', 'ETH', 'PKR', 'USD', 'EUR', 'AED', 'SAR'].forEach((a) => {
+          const opt = document.createElement('option');
+          opt.value = a;
+          opt.textContent = `Payout in ${a}`;
+          $('shopPayoutCurrencySelect').appendChild(opt);
+        });
+        $('shopPayoutCurrencySelect').value = state.shop.payoutAsset;
+      }
+
+      function updateConvertPreview() {
+        const from = $('convertFromSelect').value;
+        const to = $('convertToSelect').value;
+        const amt = parseFloat($('convertAmountInput').value);
+        if (!amt || amt <= 0) {
+          $('convertPreviewText').textContent = '—';
+          return;
+        }
+        const out = convertAmount(amt, from, to);
+        $('convertPreviewText').textContent = formatAssetAmount(out, to);
+      }
+
+      function renderWalletView() {
+        const lockedUSD = state.orders
+          .filter((o) => o.status === 'ESCROW_LOCKED')
+          .reduce((s, o) => s + o.amountUSD, 0);
+        $('walletEscrowLockedTotal').textContent = formatFromUSD(lockedUSD, state.displayCurrency);
+
+        const fiatGrid = $('fiatWalletCardsGrid');
+        fiatGrid.innerHTML = '';
+        FIAT_CURRENCIES.forEach((cur) => {
+          const card = document.createElement('div');
+          card.className = 'bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs';
+          card.innerHTML = `
+            <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+              <span>${cur}</span>
+              <span>${escapeHtml(CURRENCY_META[cur].label)}</span>
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5">${escapeHtml(formatAssetAmount(state.wallets[cur], cur))}</div>
+          `;
+          fiatGrid.appendChild(card);
+        });
+
+        const cryptoGrid = $('cryptoWalletCardsGrid');
+        cryptoGrid.innerHTML = '';
+        CRYPTO_ASSETS.forEach((coin) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-2xl border border-indigo-100 bg-indigo-50/40 p-4';
+          card.innerHTML = `
+            <div class="text-xs font-extrabold text-brand-700">${coin} — ${escapeHtml(CURRENCY_META[coin].label)}</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-1">${escapeHtml(formatAssetAmount(state.wallets[coin], coin))}</div>
+            <div class="text-xs text-slate-500 mt-0.5">≈ ${escapeHtml(formatFromUSD(convertAmount(state.wallets[coin], coin, 'USD'), state.displayCurrency))}</div>
+          `;
+          cryptoGrid.appendChild(card);
+        });
+
+        const ledgerEl = $('walletLedgerList');
+        ledgerEl.innerHTML = '';
+        state.ledger.slice(0, 12).forEach((entry) => {
+          const item = document.createElement('div');
+          item.className = 'p-3 rounded-xl border border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2';
+          item.innerHTML = `
+            <div>
+              <div class="font-bold text-slate-900">${escapeHtml(entry.title)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(entry.detail)}</div>
+            </div>
+            <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(entry.time)}</span>
+          `;
+          ledgerEl.appendChild(item);
+        });
+
+        updateConvertPreview();
+      }
+
+      // ---------------------------------------------------------------------
+      // SELLER SHOP & 6-DIGIT ESCROW DELIVERY CODE RELEASE
+      // ---------------------------------------------------------------------
+      function renderSellerView() {
+        $('sellerShopHeading').textContent = state.shop.name;
+        $('shopNameInput').value = state.shop.name;
+        $('shopPayoutCurrencySelect').value = state.shop.payoutAsset;
+
+        const ordersContainer = $('sellerOrdersList');
+        ordersContainer.innerHTML = '';
+        if (state.orders.length === 0) {
+          ordersContainer.innerHTML = '<p class="text-xs text-slate-500">Koi incoming order nahi hai.</p>';
+        } else {
+          state.orders.forEach((ord) => {
+            const isLocked = ord.status === 'ESCROW_LOCKED';
+            const payoutAmt = convertAmount(ord.amountUSD, 'USD', state.shop.payoutAsset);
+            const row = document.createElement('div');
+            row.className = 'p-4 rounded-2xl border border-slate-200/80 bg-slate-50/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3';
+            row.innerHTML = `
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-extrabold text-slate-900">${escapeHtml(ord.id)}</span>
+                  <span class="text-xs px-2.5 py-0.5 rounded-full font-bold ${isLocked ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                    ${isLocked ? 'Escrow Locked' : 'Released to Wallet'}
+                  </span>
+                </div>
+                <p class="text-xs font-semibold text-slate-700">${escapeHtml(ord.itemSummary)}</p>
+                <p class="text-xs text-slate-500">Escrow Value: ${escapeHtml(formatFromUSD(ord.amountUSD))} → Seller Payout: <strong class="text-slate-800">${escapeHtml(formatAssetAmount(payoutAmt, state.shop.payoutAsset))}</strong></p>
+              </div>
+              ${
+                isLocked
+                  ? `<div class="flex items-center gap-2 flex-wrap">
+                      <input type="text" maxlength="6" inputmode="numeric" placeholder="6-digit code" data-code-input="${escapeHtml(ord.id)}" class="w-32 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-mono font-bold tracking-widest outline-none focus:border-brand-500" />
+                      <button type="button" data-release-btn="${escapeHtml(ord.id)}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                        Verify & Release Funds
+                      </button>
+                    </div>`
+                  : `<span class="text-xs font-bold text-emerald-700">✓ Code ${escapeHtml(ord.deliveryCode)} Verified</span>`
+              }
+            `;
+
+            if (isLocked) {
+              row.querySelector('[data-release-btn]').addEventListener('click', () => {
+                const input = row.querySelector(`[data-code-input="${ord.id}"]`);
+                const entered = (input ? input.value : '').trim();
+                if (entered !== ord.deliveryCode) {
+                  showToast('6-digit delivery code match nahi hua! Buyer se sahi code verify karein.', 'error');
+                  return;
+                }
+                ord.status = 'RELEASED';
+                const asset = state.shop.payoutAsset;
+                const credit = convertAmount(ord.amountUSD, 'USD', asset);
+                state.wallets[asset] = Number(((state.wallets[asset] || 0) + credit).toFixed(6));
+                addLedgerEntry(
+                  `Escrow Released (${ord.id})`,
+                  `Verified 6-digit code ${entered}. Credited ${formatAssetAmount(credit, asset)} to ${asset} wallet.`
+                );
+                renderSellerView();
+                renderBuyerOrders();
+                renderHeaderAndKyc();
+                showToast(`Delivery code verified! ${formatAssetAmount(credit, asset)} aapke ${asset} wallet mein release ho gaya.`);
+              });
+            }
+
+            ordersContainer.appendChild(row);
+          });
+        }
+
+        const invList = $('sellerInventoryList');
+        invList.innerHTML = '';
+        $('inventoryCountLabel').textContent = `${state.products.length} items`;
+
+        state.products.forEach((prod) => {
+          const item = document.createElement('div');
+          item.className = 'p-3 rounded-2xl border border-slate-200/80 flex items-center justify-between gap-3';
+          item.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(prod.name)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(prod.category)} • Shop: ${escapeHtml(prod.shopName)} • <strong>${escapeHtml(formatFromUSD(prod.priceUSD))}</strong></div>
+            </div>
+            <button type="button" data-del-inv="${escapeHtml(prod.id)}" class="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold shrink-0">
+              Delete
+            </button>
+          `;
+          item.querySelector('[data-del-inv]').addEventListener('click', () => {
+            state.products = state.products.filter((p) => p.id !== prod.id);
+            state.cart = state.cart.filter((c) => c.productId !== prod.id);
+            updateCartBadge();
+            renderMarketplace();
+            renderSellerView();
+            showToast(`"${prod.name}" inventory se remove kar diya gaya.`, 'info');
+          });
+          invList.appendChild(item);
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // 24/7 SUPPORT TICKETS
+      // ---------------------------------------------------------------------
+      function renderSupportTickets() {
+        const list = $('supportTicketsList');
+        list.innerHTML = '';
+        if (state.tickets.length === 0) {
+          list.innerHTML = '<p class="text-slate-400">Abhi koi support ticket submit nahi hui.</p>';
+          return;
+        }
+        state.tickets.forEach((t) => {
+          const div = document.createElement('div');
+          div.className = 'p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1';
+          div.innerHTML = `
+            <div class="flex items-center justify-between font-bold text-slate-800">
+              <span>${escapeHtml(t.id)} • ${escapeHtml(t.issueType)}</span>
+              <span class="text-emerald-700">Open (24/7)</span>
+            </div>
+            <p class="text-slate-600">Order: ${escapeHtml(t.orderId)} — ${escapeHtml(t.message)}</p>
+          `;
+          list.appendChild(div);
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // BIND ALL EVENTS
+      // ---------------------------------------------------------------------
+      function bindEvents() {
+        $('brandHomeBtn').addEventListener('click', () => switchView('marketplace'));
+        $('heroOpenShopBtn').addEventListener('click', () => switchView('seller'));
+        $('heroOpenWalletBtn').addEventListener('click', () => switchView('wallet'));
+        $('goToKycBtn').addEventListener('click', () => switchView('account'));
+
+        document.querySelectorAll('.main-nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+        });
+
+        $('globalCurrencySelect').addEventListener('change', (e) => {
+          state.displayCurrency = e.target.value;
+          renderHeaderAndKyc();
+          renderMarketplace();
+          renderBuyerOrders();
+          renderCartDrawer();
+          if (state.activeView === 'wallet') renderWalletView();
+          if (state.activeView === 'seller') renderSellerView();
+        });
+
+        $('catalogSearchInput').addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          renderMarketplace();
+        });
+
+        $('catalogSortSelect').addEventListener('change', (e) => {
+          state.sortBy = e.target.value;
+          renderMarketplace();
+        });
+
+        // Cart drawer
+        $('openCartDrawerBtn').addEventListener('click', openCartDrawer);
+        $('closeCartDrawerBtn').addEventListener('click', closeCartDrawer);
+        $('cartDrawerBackdrop').addEventListener('click', closeCartDrawer);
+
+        $('checkoutPayCardBtn').addEventListener('click', () => {
+          state.checkoutPayMethod = 'card';
+          $('checkoutPayCardBtn').className = 'checkout-pay-btn p-2.5 rounded-xl border-2 border-brand-600 bg-brand-50/60 text-left';
+          $('checkoutPayCryptoBtn').className = 'checkout-pay-btn p-2.5 rounded-xl border border-slate-200 bg-white text-left';
+          $('checkoutCardFields').classList.remove('hidden');
+          $('checkoutCryptoFields').classList.add('hidden');
+          $('checkoutErrorBox').classList.add('hidden');
+        });
+
+        $('checkoutPayCryptoBtn').addEventListener('click', () => {
+          state.checkoutPayMethod = 'crypto';
+          $('checkoutPayCryptoBtn').className = 'checkout-pay-btn p-2.5 rounded-xl border-2 border-brand-600 bg-brand-50/60 text-left';
+          $('checkoutPayCardBtn').className = 'checkout-pay-btn p-2.5 rounded-xl border border-slate-200 bg-white text-left';
+          $('checkoutCryptoFields').classList.remove('hidden');
+          $('checkoutCardFields').classList.add('hidden');
+          $('checkoutErrorBox').classList.add('hidden');
+          updateCheckoutCryptoQuote();
+        });
+
+        $('checkoutCryptoAsset').addEventListener('change', updateCheckoutCryptoQuote);
+        $('placeEscrowOrderBtn').addEventListener('click', handlePlaceEscrowOrder);
+
+        // Support modal
+        $('openSupportBtn').addEventListener('click', () => openSupportModal());
+        $('mobileSupportBtn').addEventListener('click', () => openSupportModal());
+        $('footerSupportBtn').addEventListener('click', () => openSupportModal());
+        $('openSupportFromOrdersBtn').addEventListener('click', () => openSupportModal());
+        $('closeSupportModalBtn').addEventListener('click', closeSupportModal);
+        $('supportModal').addEventListener('click', (e) => {
+          if (e.target === $('supportModal')) closeSupportModal();
+        });
+
+        $('supportTicketForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const msg = $('ticketMessageInput').value.trim();
+          if (!msg) return;
+          state.tickets.unshift({
+            id: 'TKT-' + Math.floor(1000 + Math.random() * 9000),
+            orderId: $('ticketOrderIdSelect').value,
+            issueType: $('ticketIssueType').value,
+            message: msg,
+          });
+          $('ticketMessageInput').value = '';
+          renderSupportTickets();
+          showToast('24/7 Support ticket submit ho gayi hai.');
+        });
+
+        // Wallet Deposit / Withdraw & Swap
+        $('txModeDepositBtn').addEventListener('click', () => {
+          state.txMode = 'deposit';
+          $('txModeDepositBtn').className = 'tx-mode-btn py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold';
+          $('txModeWithdrawBtn').className = 'tx-mode-btn py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold';
+          $('walletTxSubmitBtn').textContent = 'Execute Deposit';
+          $('walletTxError').classList.add('hidden');
+        });
+
+        $('txModeWithdrawBtn').addEventListener('click', () => {
+          state.txMode = 'withdraw';
+          $('txModeWithdrawBtn').className = 'tx-mode-btn py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold';
+          $('txModeDepositBtn').className = 'tx-mode-btn py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold';
+          $('walletTxSubmitBtn').textContent = 'Execute Withdrawal';
+          $('walletTxError').classList.add('hidden');
+        });
+
+        $('walletTxForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          $('walletTxError').classList.add('hidden');
+          const asset = $('txAssetSelect').value;
+          const amt = parseFloat($('txAmountInput').value);
+          const channel = $('txChannelInput').value.trim() || 'Default Channel';
+
+          if (!amt || amt <= 0) {
+            $('walletTxError').textContent = 'Valid positive amount enter karein.';
+            $('walletTxError').classList.remove('hidden');
+            return;
+          }
+
+          if (state.txMode === 'withdraw') {
+            if (!state.user.kycVerified) {
+              $('walletTxError').textContent = 'Withdrawal ke liye pehle NIC KYC verification mukammal karein (Account tab).';
+              $('walletTxError').classList.remove('hidden');
+              return;
+            }
+            const curBal = Number(state.wallets[asset] || 0);
+            if (curBal < amt) {
+              $('walletTxError').textContent = `Insufficient ${asset} balance (${formatAssetAmount(curBal, asset)}).`;
+              $('walletTxError').classList.remove('hidden');
+              return;
+            }
+            state.wallets[asset] = Number((curBal - amt).toFixed(6));
+            addLedgerEntry(`Withdraw (${asset})`, `-${formatAssetAmount(amt, asset)} via ${channel}`);
+            showToast(`${formatAssetAmount(amt, asset)} withdraw request complete ho gayi.`);
+          } else {
+            state.wallets[asset] = Number(((state.wallets[asset] || 0) + amt).toFixed(6));
+            addLedgerEntry(`Deposit (${asset})`, `+${formatAssetAmount(amt, asset)} via ${channel}`);
+            showToast(`${formatAssetAmount(amt, asset)} wallet mein deposit ho gaya.`);
+          }
+
+          $('txAmountInput').value = '';
+          renderWalletView();
+        });
+
+        $('convertFromSelect').addEventListener('change', updateConvertPreview);
+        $('convertToSelect').addEventListener('change', updateConvertPreview);
+        $('convertAmountInput').addEventListener('input', updateConvertPreview);
+
+        $('walletConvertForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          $('walletConvertError').classList.add('hidden');
+          const from = $('convertFromSelect').value;
+          const to = $('convertToSelect').value;
+          const amt = parseFloat($('convertAmountInput').value);
+
+          if (from === to) {
+            $('walletConvertError').textContent = 'From aur To currency alag choose karein.';
+            $('walletConvertError').classList.remove('hidden');
+            return;
+          }
+          if (!amt || amt <= 0) {
+            $('walletConvertError').textContent = 'Valid swap amount enter karein.';
+            $('walletConvertError').classList.remove('hidden');
+            return;
+          }
+          const available = Number(state.wallets[from] || 0);
+          if (available < amt) {
+            $('walletConvertError').textContent = `${from} balance kam hai (${formatAssetAmount(available, from)}).`;
+            $('walletConvertError').classList.remove('hidden');
+            return;
+          }
+
+          const out = convertAmount(amt, from, to);
+          state.wallets[from] = Number((available - amt).toFixed(6));
+          state.wallets[to] = Number(((state.wallets[to] || 0) + out).toFixed(6));
+          addLedgerEntry(`Swap ${from} → ${to}`, `${formatAssetAmount(amt, from)} converted to ${formatAssetAmount(out, to)}`);
+          $('convertAmountInput').value = '';
+          renderWalletView();
+          showToast(`Converted ${formatAssetAmount(amt, from)} into ${formatAssetAmount(out, to)}.`);
+        });
+
+        // Seller Shop Settings & Product Upload
+        $('shopProfileForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = $('shopNameInput').value.trim();
+          if (!name) return;
+          state.shop.name = name;
+          state.shop.payoutAsset = $('shopPayoutCurrencySelect').value;
+          renderSellerView();
+          showToast(`Shop settings save ho gayi: "${name}".`);
+        });
+
+        $('sellerUploadProductForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          $('sellerUploadError').classList.add('hidden');
+          const name = $('newProdName').value.trim();
+          const price = parseFloat($('newProdPrice').value);
+          const currency = $('newProdCurrency').value;
+          const category = $('newProdCategory').value;
+          const presetImg = $('newProdPresetImg').value;
+          const customUrl = $('newProdImageUrl').value.trim();
+          const desc = $('newProdDesc').value.trim();
+
+          if (!name || Number.isNaN(price) || price <= 0 || !desc) {
+            $('sellerUploadError').textContent = 'Name, valid price, aur description zaroori hain.';
+            $('sellerUploadError').classList.remove('hidden');
+            return;
+          }
+
+          const priceUSD = Number(convertAmount(price, currency, 'USD').toFixed(2));
+          const fallbackImg = `https://placehold.co/600x420/eef2ff/312e81?text=${encodeURIComponent(name.slice(0, 24))}`;
+          const newProd = {
+            id: 'p-' + Date.now(),
+            name,
+            priceUSD,
+            category,
+            shopName: state.shop.name,
+            image: customUrl || presetImg || fallbackImg,
+            description: desc,
+            isSellerOwned: true,
+          };
+
+          state.products.unshift(newProd);
+          $('sellerUploadProductForm').reset();
+          renderMarketplace();
+          renderSellerView();
+          showToast(`"${name}" marketplace mein publish ho gaya!`);
+        });
+
+        // Account, Login/Sign-Up, Role Switcher & NIC KYC
+        $('authModeLoginBtn').addEventListener('click', () => {
+          state.authMode = 'login';
+          $('authModeLoginBtn').className = 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs';
+          $('authModeSignupBtn').className = 'px-3 py-1.5 rounded-lg text-slate-600';
+          $('authSubmitBtn').textContent = 'Login to SAAL';
+        });
+
+        $('authModeSignupBtn').addEventListener('click', () => {
+          state.authMode = 'signup';
+          $('authModeSignupBtn').className = 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs';
+          $('authModeLoginBtn').className = 'px-3 py-1.5 rounded-lg text-slate-600';
+          $('authSubmitBtn').textContent = 'Create SAAL Account';
+        });
+
+        $('authLoginSignupForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = $('authFullNameInput').value.trim();
+          const email = $('authEmailField').value.trim();
+          const role = $('authRoleSelect').value;
+          const country = $('authCountryInput').value.trim();
+          if (!name || !email) return;
+
+          state.user.name = name;
+          state.user.email = email;
+          state.user.role = role;
+          state.user.country = country || state.user.country;
+          if (!state.user.avatar.startsWith('data:')) {
+            state.user.avatar = `https://placehold.co/120x120/eef2ff/312e81?text=${encodeURIComponent(name.slice(0, 2).toUpperCase())}`;
+          }
+
+          renderHeaderAndKyc();
+          renderAccountView();
+          showToast(`${state.authMode === 'signup' ? 'Account ban gaya' : 'Login mukammal'}: ${name} (${role}).`);
+        });
+
+        $('switchRoleBuyerBtn').addEventListener('click', () => {
+          state.user.role = 'buyer';
+          renderHeaderAndKyc();
+          renderAccountView();
+          showToast('Buyer mode active ho gaya.');
+        });
+
+        $('switchRoleSellerBtn').addEventListener('click', () => {
+          state.user.role = 'seller';
+          renderHeaderAndKyc();
+          renderAccountView();
+          switchView('seller');
+          showToast('Seller mode active ho gaya.');
+        });
+
+        $('profileDetailsForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = $('profileNameInput').value.trim();
+          const email = $('profileEmailInput').value.trim();
+          const photoUrl = $('profilePhotoUrlInput').value.trim();
+          if (!name || !email) return;
+          state.user.name = name;
+          state.user.email = email;
+          if (photoUrl) state.user.avatar = photoUrl;
+          renderHeaderAndKyc();
+          renderAccountView();
+          showToast('Profile details save ho gayin.');
+        });
+
+        $('profileAvatarFileInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.user.avatar = String(reader.result);
+            renderHeaderAndKyc();
+            renderAccountView();
+            showToast('Profile photo upload ho gayi.');
+          };
+          reader.readAsDataURL(file);
+        });
+
+        $('nicKycForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          $('kycFormError').classList.add('hidden');
+          const nic = $('nicNumberInput').value.trim();
+          const legalName = $('nicFullLegalNameInput').value.trim();
+          const ans = parseInt($('humanChallengeAnswer').value, 10);
+          const expected = state.humanChallenge.a + state.humanChallenge.b;
+          const checked = $('kycConfirmCheckbox').checked;
+
+          if (nic.length < 5) {
+            $('kycFormError').textContent = 'Valid NIC / National ID number enter karein.';
+            $('kycFormError').classList.remove('hidden');
+            return;
+          }
+          if (!legalName) {
+            $('kycFormError').textContent = 'NIC par likha naam enter karein.';
+            $('kycFormError').classList.remove('hidden');
+            return;
+          }
+          if (ans !== expected) {
+            $('kycFormError').textContent = `Human check galat hai. ${state.humanChallenge.a} + ${state.humanChallenge.b} ka sahi jawab likhein.`;
+            $('kycFormError').classList.remove('hidden');
+            return;
+          }
+          if (!checked) {
+            $('kycFormError').textContent = 'NIC verification confirmation box check karein.';
+            $('kycFormError').classList.remove('hidden');
+            return;
+          }
+
+          state.user.kycVerified = true;
+          state.user.nicNumber = nic;
+          state.user.name = legalName;
+          state.humanChallenge = {
+            a: Math.floor(2 + Math.random() * 8),
+            b: Math.floor(2 + Math.random() * 8),
+          };
+          $('humanChallengeAnswer').value = '';
+          addLedgerEntry('NIC KYC Verified', `Identity verified with NIC ${nic} & human check.`);
+          renderHeaderAndKyc();
+          renderAccountView();
+          showToast('NIC KYC verification mukammal! Withdrawals aur payouts unlock ho gaye.');
+        });
+      }
+
+      function init() {
+        populateWalletSelects();
+        renderCategoryPills();
+        renderHeaderAndKyc();
+        renderMarketplace();
+        renderBuyerOrders();
+        renderWalletView();
+        renderSellerView();
+        renderAccountView();
+        updateCartBadge();
+        bindEvents();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
 </body>
 </html>
