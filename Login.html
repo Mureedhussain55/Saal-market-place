@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAAL - Login & Register</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f1f6f2;color:#173b2c;
+ display:flex;justify-content:center;align-items:center;
+ min-height:100vh;padding:20px
+}
+.container{
+ background:white;width:100%;max-width:430px;
+ padding:30px;border-radius:16px;
+ box-shadow:0 5px 25px #00000012
+}
+.logo{text-align:center;font-size:34px;font-weight:900;color:#075c3b}
+.logo span{color:#dcae38}
+.subtitle{text-align:center;color:#718078;margin:8px 0 25px}
+h2{text-align:center}
+.tabs{display:flex;gap:8px;margin-bottom:22px}
+.tabs button{
+ flex:1;padding:12px;border:1px solid #087c50;
+ background:white;color:#087c50;border-radius:7px;
+ font-weight:bold;cursor:pointer
+}
+.tabs button.active{background:#087c50;color:white}
+label{display:block;margin:13px 0 6px;font-weight:bold;font-size:14px}
+input,select{
+ width:100%;padding:13px;border:1px solid #d4ded7;
+ border-radius:7px;font-size:15px
+}
+.main-btn{
+ width:100%;padding:14px;margin-top:22px;
+ background:#087c50;color:white;border:0;
+ border-radius:7px;font-size:16px;font-weight:bold;
+ cursor:pointer
+}
+.note{font-size:12px;color:#718078;text-align:center;line-height:1.6;margin-top:18px}
+#message{margin-top:15px;text-align:center;color:#087c50;font-size:14px}
+</style>
+</head>
+<body>
+<div class="container">
+ <div class="logo">SAAL<span>.</span></div>
+ <p class="subtitle">Global Shopping Marketplace</p>
+
+ <div class="tabs">
+  <button class="active" id="loginTab" onclick="showForm('login')">Login</button>
+  <button id="registerTab" onclick="showForm('register')">Register</button>
+ </div>
+
+ <form id="accountForm" onsubmit="submitForm(event)">
+  <div id="nameField" style="display:none">
+   <label>Full Name</label>
+   <input type="text" id="fullname" placeholder="Enter your name">
+  </div>
+
+  <label>Email Address</label>
+  <input type="email" id="email" placeholder="Enter your email" required>
+
+  <label>Password</label>
+  <input type="password" id="password" placeholder="Enter password" required minlength="8">
+
+  <div id="roleField" style="display:none">
+   <label>Account Type</label>
+   <select id="role">
+    <option value="Customer">Customer</option>
+    <option value="Seller">Seller</option>
+   </select>
+  </div>
+
+  <button class="main-btn" id="submitBtn" type="submit">Login</button>
+ </form>
+
+ <div id="message"></div>
+ <p class="note">
+  SAAL Marketplace<br>
+  Your shopping destination.
+  <br><br>
+  This is a demonstration page. Secure account registration
+  and login will be connected to the database in a later step.
+ </p>
+</div>
+
+<script>
+let currentForm='login';
+
+function showForm(type){
+ currentForm=type;
+ document.getElementById('nameField').style.display=
+ type==='register'?'block':'none';
+ document.getElementById('roleField').style.display=
+ type==='register'?'block':'none';
+ document.getElementById('submitBtn').textContent=
+ type==='register'?'Create Account':'Login';
+ document.getElementById('loginTab').classList.toggle('active',type==='login');
+ document.getElementById('registerTab').classList.toggle('active',type==='register');
+ document.getElementById('message').textContent='';
+}
+
+function submitForm(event){
+ event.preventDefault();
+ document.getElementById('message').textContent=
+ 'Demo only: Secure account system is not connected yet.';
+}
+</script>
+</body>
+</html>
